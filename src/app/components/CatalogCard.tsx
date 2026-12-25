@@ -1,5 +1,5 @@
 import { motion } from 'motion/react';
-import { MapPin, Star, CalendarDays, ArrowUpRight } from 'lucide-react';
+import { MapPin, Star, CalendarDays, ArrowUpRight, BadgeCheck } from 'lucide-react';
 import { CatalogItem, formatPrice } from '../data/catalog';
 import { ImageWithFallback } from './figma/ImageWithFallback';
 
@@ -43,11 +43,9 @@ export function CatalogCard({ item, index = 0, showCity = true, onOpen }: Catalo
           <Star className="h-3 w-3 fill-[#FFB547] text-[#FFB547]" />
           {item.rating.toFixed(1)}
         </div>
-        {item.stars && (
-          <div className="absolute bottom-2 left-2 flex gap-0.5 rounded-full bg-[#FF8C00] px-1.5 py-0.5" aria-label={`${item.stars} étoile(s) Maquis Étoilés`}>
-            {Array.from({ length: item.stars }).map((_, i) => (
-              <Star key={i} className="h-2.5 w-2.5 fill-white text-white" />
-            ))}
+        {item.subCategory === 'Maquis' && (
+          <div className="absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-full bg-[#FF8C00] px-2 py-0.5 text-[10px] font-medium text-white">
+            <BadgeCheck className="h-3 w-3" /> Référencé
           </div>
         )}
       </div>

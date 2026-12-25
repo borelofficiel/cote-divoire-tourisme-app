@@ -1,259 +1,313 @@
+import 'leaflet/dist/leaflet.css';
+import L from 'leaflet';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { ArrowLeft, Search, MapPin, Star, Menu, X, Navigation, Hotel, Utensils, Car, Users, Compass as CompassIcon } from 'lucide-react';
-import { useState } from 'react';
+import { ArrowLeft, Menu, LocateFixed, MapPin, Star, X, ArrowUpRight, Loader2 } from 'lucide-react';
 import { BottomNav } from './BottomNav';
-import { toBookable } from '../lib/bookable';
+import { openCatalogItem } from './CatalogCard';
+import { ImageWithFallback } from './figma/ImageWithFallback';
+import { CATALOG, CATEGORY_LIST, Category, CatalogItem, formatPrice, getCity } from '../data/catalog';
+import { getRegion } from '../data/regions';
 
 interface AroundMePageProps {
   language: 'fr' | 'en' | 'ar';
   onBack: () => void;
   onNavigate: (page: string, data?: any) => void;
   onOpenMenu: () => void;
+  /** Ouverture centrée sur une région (depuis un mini-site régional) */
+  initialRegionId?: string | null;
 }
 
-type Category = 'Tout' | 'Activités à découvrir' | 'Hébergements' | 'Restauration' | 'Locations de véhicules' | 'Facilitateurs de voyages';
-
-interface LocationItem {
-  id: number;
-  name: string;
-  city: string;
-  category: Category;
-  description: string;
-  image: string;
-  rating: number;
-  price: string;
-  mapX: number; // Position X sur la carte (0-100%)
-  mapY: number; // Position Y sur la carte (0-100%)
-}
-
-const cities = [
-  { name: 'Abidjan', centerX: 45, centerY: 75 },
-  { name: 'Yamoussoukro', centerX: 50, centerY: 50 },
-  { name: 'Man', centerX: 15, centerY: 35 },
-  { name: 'Grand-Bassam', centerX: 55, centerY: 80 },
-  { name: 'San-Pédro', centerX: 20, centerY: 85 },
-  { name: 'Korhogo', centerX: 50, centerY: 15 },
-  { name: 'Bouaké', centerX: 50, centerY: 40 },
-];
-
-const locationItems: LocationItem[] = [
-  // Abidjan
-  { id: 1, name: 'Plateau Business District', city: 'Abidjan', category: 'Activités à découvrir', description: 'Centre d\'affaires moderne', image: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/Abidjan_des_Lagune.jpg/500px-Abidjan_des_Lagune.jpg', rating: 4.5, price: 'Gratuit', mapX: 43, mapY: 73 },
-  { id: 2, name: 'Golden Tulip', city: 'Abidjan', category: 'Hébergements', description: 'Hôtel 4 étoiles', image: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/09/B%C3%A2timents_sur_le_Plateau_d%27Abidjan_12.jpg/500px-B%C3%A2timents_sur_le_Plateau_d%27Abidjan_12.jpg', rating: 4.6, price: '45000 FCFA/nuit', mapX: 46, mapY: 75 },
-  { id: 3, name: 'Maquis du Val', city: 'Abidjan', category: 'Restauration', description: 'Cuisine locale authentique', image: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/Dans_un_maquis_a_Abidjan.jpg/500px-Dans_un_maquis_a_Abidjan.jpg', rating: 4.9, price: '4000 FCFA', mapX: 45, mapY: 77 },
-  { id: 4, name: 'Location 4x4 Premium', city: 'Abidjan', category: 'Locations de véhicules', description: 'Toyota Land Cruiser', image: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/Autoroute_principale_%C3%A0_Bouak%C3%A9.jpg/500px-Autoroute_principale_%C3%A0_Bouak%C3%A9.jpg', rating: 4.6, price: '50000 FCFA/jour', mapX: 47, mapY: 74 },
-  { id: 5, name: 'Ivoire Voyages', city: 'Abidjan', category: 'Facilitateurs de voyages', description: 'Agence de voyage complète', image: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Bateau_bus_sur_la_lagune_%C3%A9bri%C3%A9.JPG/500px-Bateau_bus_sur_la_lagune_%C3%A9bri%C3%A9.JPG', rating: 4.8, price: 'Sur devis', mapX: 44, mapY: 76 },
-  
-  // Yamoussoukro
-  { id: 6, name: 'Basilique Notre-Dame de la Paix', city: 'Yamoussoukro', category: 'Activités à découvrir', description: 'Plus grande basilique au monde', image: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/Notre-Dame-de-la-Paix_de_Yamoussoukro_2.jpg/500px-Notre-Dame-de-la-Paix_de_Yamoussoukro_2.jpg', rating: 5, price: '2000 FCFA', mapX: 49, mapY: 49 },
-  { id: 7, name: 'Hôtel Président', city: 'Yamoussoukro', category: 'Hébergements', description: 'Hôtel 5 étoiles luxueux', image: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f8/Cihotelprsidt3.JPG/500px-Cihotelprsidt3.JPG', rating: 4.8, price: '75000 FCFA/nuit', mapX: 51, mapY: 50 },
-  { id: 8, name: 'Restaurant Le Lac', city: 'Yamoussoukro', category: 'Restauration', description: 'Vue sur le lac aux crocodiles', image: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/Cooking_Attieke_poisson_in_Yamoussoukro_C%C3%B4te_d%27Ivoire.JPG/500px-Cooking_Attieke_poisson_in_Yamoussoukro_C%C3%B4te_d%27Ivoire.JPG', rating: 4.7, price: '7000 FCFA', mapX: 50, mapY: 52 },
-  { id: 9, name: 'Mini Car Confort', city: 'Yamoussoukro', category: 'Locations de véhicules', description: 'Mini-bus 12 places', image: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/Autoroute_principale_%C3%A0_Bouak%C3%A9.jpg/500px-Autoroute_principale_%C3%A0_Bouak%C3%A9.jpg', rating: 4.5, price: '35000 FCFA/jour', mapX: 52, mapY: 51 },
-  
-  // Man
-  { id: 10, name: 'Cascades de Man', city: 'Man', category: 'Activités à découvrir', description: 'Cascades majestueuses', image: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/Les_cascades_de_Man.jpg/500px-Les_cascades_de_Man.jpg', rating: 4.9, price: '5000 FCFA', mapX: 14, mapY: 34 },
-  { id: 11, name: 'Résidence touristique Man', city: 'Man', category: 'Hébergements', description: 'Vue sur les montagnes', image: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0c/The_Dent_de_Man_mountain.jpg/500px-The_Dent_de_Man_mountain.jpg', rating: 4.5, price: '18000 FCFA/nuit', mapX: 16, mapY: 35 },
-  { id: 12, name: 'Maquis Man Village', city: 'Man', category: 'Restauration', description: 'Cuisine montagnarde', image: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/80/Concours_culinaire_%C3%A0_Bonoua_pendant_le_popocarnaval_09.jpg/500px-Concours_culinaire_%C3%A0_Bonoua_pendant_le_popocarnaval_09.jpg', rating: 4.7, price: '3500 FCFA', mapX: 15, mapY: 36 },
-  { id: 13, name: 'Guide local Man', city: 'Man', category: 'Facilitateurs de voyages', description: 'Expert des cascades', image: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/Cascade_in_Man_%2833403152205%29.jpg/500px-Cascade_in_Man_%2833403152205%29.jpg', rating: 5, price: '15000 FCFA/jour', mapX: 17, mapY: 33 },
-  
-  // Grand-Bassam
-  { id: 14, name: 'Musée national du Costume', city: 'Grand-Bassam', category: 'Activités à découvrir', description: 'Histoire coloniale', image: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/Brassage_Culturel.jpg/500px-Brassage_Culturel.jpg', rating: 4.5, price: '1500 FCFA', mapX: 54, mapY: 79 },
-  { id: 15, name: 'Chez Ambroise', city: 'Grand-Bassam', category: 'Restauration', description: 'Fruits de mer frais', image: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/Poisson_in_Yamoussoukro_C%C3%B4te_d%27Ivoire.JPG/500px-Poisson_in_Yamoussoukro_C%C3%B4te_d%27Ivoire.JPG', rating: 4.8, price: '8000 FCFA', mapX: 56, mapY: 81 },
-];
-
-const categories: Category[] = ['Tout', 'Activités à découvrir', 'Hébergements', 'Restauration', 'Locations de véhicules', 'Facilitateurs de voyages'];
-
-const getCategoryColor = (category: string) => {
-  switch (category) {
-    case 'Activités à découvrir': return '#10b981'; // green
-    case 'Hébergements': return '#3b82f6'; // blue
-    case 'Restauration': return '#f59e0b'; // amber
-    case 'Locations de véhicules': return '#8b5cf6'; // violet
-    case 'Facilitateurs de voyages': return '#ec4899'; // pink
-    default: return '#ef4444'; // red
-  }
+const COLORS: Record<Category, string> = {
+  'Activités à découvrir': '#0F9D58',
+  'Festivals & événements': '#D81B60',
+  'Hébergements': '#1E63D6',
+  'Restauration': '#FF8C00',
+  'Locations de véhicules': '#6D3FD1',
+  'Facilitateurs de voyages': '#00838F',
 };
 
-export function AroundMePage({ language, onBack, onNavigate, onOpenMenu }: AroundMePageProps) {
-  const [searchQuery, setSearchQuery] = useState('Abidjan');
-  const [selectedCategory, setSelectedCategory] = useState<Category>('Tout');
-  const [selectedItem, setSelectedItem] = useState<LocationItem | null>(null);
-  
-  // Find city coordinates
-  const currentCity = cities.find(c => c.name.toLowerCase() === searchQuery.toLowerCase()) || cities[0];
-  
-  // Filter items by city and category
-  const filteredItems = locationItems.filter(item => {
-    const matchesCity = item.city.toLowerCase() === searchQuery.toLowerCase();
-    const matchesCategory = selectedCategory === 'Tout' || item.category === selectedCategory;
-    return matchesCity && matchesCategory;
-  });
+const SHORT: Record<Category, string> = {
+  'Activités à découvrir': 'À voir',
+  'Festivals & événements': 'Festivals',
+  'Hébergements': 'Hébergements',
+  'Restauration': 'Restaurants & maquis',
+  'Locations de véhicules': 'Véhicules',
+  'Facilitateurs de voyages': 'Guides & agences',
+};
 
-  const renderStars = (rating: number) => {
-    return Array.from({ length: 5 }, (_, i) => (
-      <Star key={i} className={`w-3 h-3 ${i < rating ? 'fill-yellow-400 text-yellow-400' : 'text-gray-300'}`} />
-    ));
+type LatLng = [number, number];
+
+/** Position d'une adresse : centre de sa ville + petit décalage stable (position indicative). */
+function positionOf(item: CatalogItem): LatLng | null {
+  const city = getCity(item.city);
+  if (!city) return null;
+  let h = 0;
+  for (const ch of item.id + item.name) h = (h * 31 + ch.charCodeAt(0)) | 0;
+  const spread = item.city === 'Abidjan' ? 0.07 : 0.025;
+  const a = ((h & 0xffff) / 0xffff) * Math.PI * 2;
+  const r = (((h >>> 16) & 0x7fff) / 0x7fff) * spread;
+  return [city.lat + Math.sin(a) * r, city.lng + Math.cos(a) * r];
+}
+
+function distanceKm([la1, lo1]: LatLng, [la2, lo2]: LatLng) {
+  const R = 6371, d = Math.PI / 180;
+  const x = Math.sin(((la2 - la1) * d) / 2) ** 2 + Math.cos(la1 * d) * Math.cos(la2 * d) * Math.sin(((lo2 - lo1) * d) / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(x));
+}
+
+const fmtKm = (km: number) => (km < 1 ? `${Math.round(km * 1000)} m` : km < 10 ? `${km.toFixed(1)} km` : `${Math.round(km)} km`);
+
+const icons = new Map<string, L.DivIcon>();
+function pin(color: string, active: boolean) {
+  const key = color + active;
+  if (!icons.has(key)) {
+    const s = active ? 22 : 16;
+    icons.set(key, L.divIcon({
+      className: '',
+      iconSize: [s, s],
+      iconAnchor: [s / 2, s / 2],
+      html: `<span style="display:block;width:${s}px;height:${s}px;border-radius:9999px;background:${color};border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)"></span>`,
+    }));
+  }
+  return icons.get(key)!;
+}
+const meIcon = L.divIcon({
+  className: '',
+  iconSize: [18, 18],
+  iconAnchor: [9, 9],
+  html: '<span style="display:block;width:18px;height:18px;border-radius:9999px;background:#1E63D6;border:3px solid #fff;box-shadow:0 0 0 6px rgba(30,99,214,.25)"></span>',
+});
+
+interface Placed { item: CatalogItem; pos: LatLng }
+
+/** Carte Leaflet pilotée directement (react-leaflet 5 exige React 19). */
+function LeafletMap({ start, points, selectedId, me, flyTarget, onSelect }: {
+  start: { center: LatLng; zoom: number };
+  points: Placed[];
+  selectedId: string | null;
+  me: LatLng | null;
+  flyTarget: { center: LatLng; zoom: number } | null;
+  onSelect: (item: CatalogItem) => void;
+}) {
+  const el = useRef<HTMLDivElement>(null);
+  const map = useRef<L.Map | null>(null);
+  const layer = useRef<L.LayerGroup | null>(null);
+  const meLayer = useRef<L.LayerGroup | null>(null);
+  const onSelectRef = useRef(onSelect);
+  onSelectRef.current = onSelect;
+
+  useEffect(() => {
+    if (!el.current) return;
+    const m = L.map(el.current, { center: start.center, zoom: start.zoom, minZoom: 5, zoomControl: false });
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+      maxZoom: 18,
+    }).addTo(m);
+    L.control.zoom({ position: 'bottomright' }).addTo(m);
+    layer.current = L.layerGroup().addTo(m);
+    meLayer.current = L.layerGroup().addTo(m);
+    map.current = m;
+    const t = window.setTimeout(() => m.invalidateSize(), 150);
+    return () => { window.clearTimeout(t); m.remove(); map.current = null; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    const g = layer.current;
+    if (!g) return;
+    g.clearLayers();
+    for (const p of points) {
+      L.marker(p.pos, { icon: pin(COLORS[p.item.category], p.item.id === selectedId), title: p.item.name, zIndexOffset: p.item.id === selectedId ? 1000 : 0 })
+        .on('click', () => onSelectRef.current(p.item))
+        .addTo(g);
+    }
+  }, [points, selectedId]);
+
+  useEffect(() => {
+    const g = meLayer.current;
+    if (!g) return;
+    g.clearLayers();
+    if (me) {
+      L.circle(me, { radius: 1500, color: '#1E63D6', weight: 1, fillOpacity: 0.08 }).addTo(g);
+      L.marker(me, { icon: meIcon, title: 'Vous êtes ici' }).addTo(g);
+    }
+  }, [me]);
+
+  useEffect(() => {
+    if (flyTarget && map.current) map.current.flyTo(flyTarget.center, flyTarget.zoom, { duration: 0.8 });
+  }, [flyTarget]);
+
+  return <div ref={el} className="absolute inset-0 z-0" />;
+}
+
+const COUNTRY: { center: LatLng; zoom: number } = { center: [7.55, -5.55], zoom: 6 };
+
+export function AroundMePage({ language, onBack, onNavigate, onOpenMenu, initialRegionId }: AroundMePageProps) {
+  const region = initialRegionId ? getRegion(initialRegionId) : undefined;
+  const start = region ? { center: [region.lat, region.lng] as LatLng, zoom: 9 } : COUNTRY;
+
+  const [category, setCategory] = useState<Category | null>(null);
+  const [selected, setSelected] = useState<CatalogItem | null>(null);
+  const [me, setMe] = useState<LatLng | null>(null);
+  const [locating, setLocating] = useState(false);
+  const [geoError, setGeoError] = useState<string | null>(null);
+  const [flyTarget, setFlyTarget] = useState<{ center: LatLng; zoom: number } | null>(null);
+
+  const placed = useMemo(
+    () => CATALOG.map(item => ({ item, pos: positionOf(item) })).filter((p): p is Placed => !!p.pos),
+    [],
+  );
+  const visible = useMemo(() => placed.filter(p => !category || p.item.category === category), [placed, category]);
+
+  // Référence pour les distances : ma position, sinon le centre de la région, sinon Abidjan
+  const origin: LatLng = me ?? (region ? [region.lat, region.lng] : [5.36, -4.008]);
+  const nearest = [...visible]
+    .map(p => ({ ...p, km: distanceKm(origin, p.pos) }))
+    .sort((a, b) => a.km - b.km)
+    .slice(0, 12);
+
+  const locate = () => {
+    if (!navigator.geolocation) {
+      setGeoError('La géolocalisation n’est pas disponible sur cet appareil.');
+      return;
+    }
+    setLocating(true);
+    setGeoError(null);
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        const p: LatLng = [coords.latitude, coords.longitude];
+        setMe(p);
+        setFlyTarget({ center: p, zoom: 12 });
+        setLocating(false);
+      },
+      () => {
+        setGeoError('Position refusée ou introuvable. Les distances sont calculées depuis ' + (region ? region.chefLieu : 'Abidjan') + '.');
+        setLocating(false);
+      },
+      { enableHighAccuracy: true, timeout: 10000 },
+    );
+  };
+
+  const focus = (p: Placed) => {
+    setSelected(p.item);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setFlyTarget({ center: p.pos, zoom: Math.max(13, flyTarget?.zoom ?? 0) });
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 pb-24 flex flex-col">
-      {/* Header */}
-      <div className="bg-gradient-to-r from-orange-600 via-red-600 to-orange-600 text-white px-6 py-6">
-        <div className="flex items-center justify-between mb-6">
-          <button onClick={onBack} className="bg-white/20 p-2 rounded-full hover:bg-white/30 transition-colors">
-            <ArrowLeft className="w-5 h-5" />
+    <div className="flex min-h-screen flex-col bg-[#FFF6EB] pb-24">
+      {/* En-tête */}
+      <div className="bg-[#FF8C00] px-5 pb-3 pt-4 text-white">
+        <div className="flex items-center justify-between gap-3">
+          <button onClick={onBack} aria-label="Retour" className="grid size-10 place-items-center rounded-full bg-white/20 hover:bg-white/30">
+            <ArrowLeft className="h-5 w-5" />
           </button>
-          <h1 className="text-xl">{language === 'fr' ? 'Autour de moi' : 'Around me'}</h1>
-          <button onClick={onOpenMenu} className="bg-white/20 p-2 rounded-full hover:bg-white/30 transition-colors">
-            <Menu className="w-5 h-5" />
-          </button>
-        </div>
-
-        {/* Search Bar */}
-        <div className="relative">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-          <input
-            type="text"
-            placeholder={language === 'fr' ? 'Rechercher une ville (Abidjan, Man, Yamoussoukro...)' : 'Search a city...'}
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full bg-white text-gray-800 rounded-xl pl-12 pr-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500"
-          />
-        </div>
-      </div>
-
-      {/* Category Filters */}
-      <div className="bg-white border-b border-gray-200 px-6 py-4">
-        <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
-          {categories.map((category) => (
-            <button
-              key={category}
-              onClick={() => {
-                setSelectedCategory(category);
-                setSelectedItem(null);
-              }}
-              className={`flex-shrink-0 px-4 py-2 rounded-full text-sm transition-all ${
-                selectedCategory === category
-                  ? 'bg-gradient-to-r from-orange-600 to-red-600 text-white'
-                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-              }`}
-            >
-              {category}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Google Maps Container */}
-      <div className="flex-1 relative bg-gradient-to-br from-green-50 via-blue-50 to-emerald-50 overflow-hidden">
-        {/* Google Maps Iframe */}
-        <iframe 
-          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3977.0!2d-3.875!3d5.345!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0xabcdef123456789!2sBoutique+Glamour+attitude!5e0!3m2!1sfr!2sci!4v1690000000000"
-          width="100%" 
-          height="100%" 
-          style={{ border: 0 }}
-          allowFullScreen
-          loading="lazy"
-          referrerPolicy="no-referrer-when-downgrade"
-          className="absolute inset-0"
-        />
-
-        {/* Legend */}
-        <div className="absolute top-4 right-4 bg-white rounded-xl p-4 shadow-lg z-[40]">
-          <h3 className="text-xs font-semibold text-gray-700 mb-2">Légende</h3>
-          <div className="space-y-2">
-            {categories.filter(c => c !== 'Tout').map((category) => {
-              const color = getCategoryColor(category);
-              return (
-                <div key={category} className="flex items-center gap-2">
-                  <div style={{ backgroundColor: color }} className="w-3 h-3 rounded-full" />
-                  <span className="text-xs text-gray-600">{category}</span>
-                </div>
-              );
-            })}
+          <div className="min-w-0 text-center">
+            <h1 className="text-lg leading-tight">Carte interactive</h1>
+            <p className="truncate text-xs text-white/85">{region ? region.name : 'Les acteurs du tourisme près de vous'}</p>
           </div>
+          <button onClick={onOpenMenu} aria-label="Menu" className="grid size-10 place-items-center rounded-full bg-white/20 hover:bg-white/30">
+            <Menu className="h-5 w-5" />
+          </button>
         </div>
+      </div>
 
-        {/* Selected Item Popup */}
+      {/* Filtres */}
+      <div className="scrollbar-hide edge-fade flex gap-2 overflow-x-auto bg-white px-5 py-2.5 shadow-sm">
+        <button
+          onClick={() => setCategory(null)}
+          className={`shrink-0 rounded-full px-3.5 py-1.5 text-sm ${!category ? 'bg-gray-900 text-white' : 'bg-gray-100 text-gray-700'}`}
+        >
+          Tout · {placed.length}
+        </button>
+        {CATEGORY_LIST.map(c => (
+          <button
+            key={c}
+            onClick={() => { setCategory(category === c ? null : c); setSelected(null); }}
+            className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm ${category === c ? 'bg-gray-900 text-white' : 'bg-gray-100 text-gray-700'}`}
+          >
+            <span className="size-2.5 rounded-full" style={{ background: COLORS[c] }} /> {SHORT[c]}
+          </button>
+        ))}
+      </div>
+
+      {/* Carte */}
+      <div className="relative h-[52vh] min-h-80">
+        <LeafletMap start={start} points={visible} selectedId={selected?.id ?? null} me={me} flyTarget={flyTarget} onSelect={setSelected} />
+
+        <button
+          onClick={locate}
+          className="absolute right-3 top-3 z-[400] inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-2 text-sm font-medium text-gray-900 shadow-lg active:scale-95"
+        >
+          {locating ? <Loader2 className="h-4 w-4 animate-spin text-[#FF8C00]" /> : <LocateFixed className="h-4 w-4 text-[#FF8C00]" />}
+          Autour de moi
+        </button>
+        <button
+          onClick={() => setFlyTarget({ ...COUNTRY })}
+          className="absolute left-3 top-3 z-[400] rounded-full bg-white/95 px-3 py-2 text-xs text-gray-700 shadow"
+        >
+          Tout le pays
+        </button>
+
+        {/* Fiche de l'acteur sélectionné */}
         <AnimatePresence>
-          {selectedItem && (
+          {selected && (
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 20 }}
-              className="absolute bottom-4 left-4 right-4 bg-white rounded-2xl shadow-2xl overflow-hidden z-[40]"
+              className="absolute inset-x-3 bottom-3 z-[400] flex gap-3 rounded-2xl bg-white p-3 shadow-2xl"
             >
-              <div className="flex gap-4 p-4">
-                <div className="relative w-24 h-24 flex-shrink-0 rounded-xl overflow-hidden">
-                  <img src={selectedItem.image} alt={selectedItem.name} className="w-full h-full object-cover" />
-                  <div className="absolute top-2 left-2 bg-orange-600 text-white text-xs px-2 py-1 rounded-full flex items-center gap-1">
-                    <Star className="w-3 h-3 fill-white" />
-                    {selectedItem.rating}
-                  </div>
+              <ImageWithFallback src={selected.image} alt={selected.name} className="h-20 w-20 shrink-0 rounded-xl object-cover" />
+              <div className="min-w-0 flex-1 pr-6">
+                <p className="text-[11px] font-semibold uppercase tracking-wide" style={{ color: COLORS[selected.category] }}>{selected.subCategory}</p>
+                <h3 className="truncate text-gray-900">{selected.name}</h3>
+                <p className="flex items-center gap-1 truncate text-xs text-gray-500">
+                  <MapPin className="h-3 w-3 shrink-0" /> {selected.address}
+                  {(() => { const p = positionOf(selected); return p ? ` · ${fmtKm(distanceKm(origin, p))}` : ''; })()}
+                </p>
+                <div className="mt-1.5 flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1 text-xs text-gray-700">
+                    <Star className="h-3 w-3 fill-[#FF8C00] text-[#FF8C00]" /> {selected.rating.toFixed(1)} · {formatPrice(selected)}
+                  </span>
+                  <button
+                    onClick={() => openCatalogItem(onNavigate, selected, 'around-me')}
+                    className="inline-flex items-center gap-1 rounded-lg bg-[#FF8C00] px-3 py-1.5 text-xs text-white active:scale-95"
+                  >
+                    Voir la fiche <ArrowUpRight className="h-3 w-3" />
+                  </button>
                 </div>
-
-                <div className="flex-1 min-w-0">
-                  <h3 className="text-gray-800 mb-1 font-semibold">{selectedItem.name}</h3>
-                  <p className="text-xs text-gray-500 mb-1 flex items-center gap-1">
-                    <MapPin className="w-3 h-3 text-orange-600" />
-                    {selectedItem.city}
-                  </p>
-                  <p className="text-sm text-gray-600 mb-2 line-clamp-1">{selectedItem.description}</p>
-                  <div className="flex items-center justify-between">
-                    <span className="text-orange-600 font-semibold text-sm">{selectedItem.price}</span>
-                    <button
-                      onClick={() => onNavigate('booking-detail', { item: toBookable(selectedItem), fromPage: 'around-me' })}
-                      className="bg-gradient-to-r from-orange-600 to-red-600 text-white px-3 py-1.5 rounded-lg text-xs hover:shadow-lg transition-all active:scale-95"
-                    >
-                      Voir détails
-                    </button>
-                  </div>
-                </div>
-
-                <button
-                  onClick={() => setSelectedItem(null)}
-                  className="absolute top-2 right-2 bg-gray-100 p-1.5 rounded-full hover:bg-gray-200 transition-colors"
-                >
-                  <X className="w-4 h-4 text-gray-600" />
-                </button>
               </div>
+              <button onClick={() => setSelected(null)} aria-label="Fermer" className="absolute right-2 top-2 rounded-full bg-gray-100 p-1">
+                <X className="h-4 w-4 text-gray-600" />
+              </button>
             </motion.div>
           )}
         </AnimatePresence>
       </div>
 
-      {/* List of items when category is selected (not "Tout") */}
-      {selectedCategory !== 'Tout' && filteredItems.length > 0 && (
-        <div className="bg-white border-t border-gray-200 px-6 py-4 max-h-64 overflow-y-auto">
-          <h3 className="text-sm font-semibold text-gray-700 mb-3">
-            {filteredItems.length} résultat(s) à {searchQuery}
-          </h3>
-          <div className="space-y-3">
-            {filteredItems.map((item) => (
-              <motion.div
-                key={item.id}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                onClick={() => setSelectedItem(item)}
-                className="flex gap-3 bg-gray-50 rounded-xl p-3 cursor-pointer hover:bg-gray-100 transition-colors"
-              >
-                <div className="relative w-16 h-16 flex-shrink-0 rounded-lg overflow-hidden">
-                  <img src={item.image} alt={item.name} className="w-full h-full object-cover" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <h4 className="text-sm font-medium text-gray-800 truncate">{item.name}</h4>
-                  <div className="flex items-center gap-1 mb-1">
-                    {renderStars(item.rating)}
-                  </div>
-                  <p className="text-xs text-orange-600 font-semibold">{item.price}</p>
-                </div>
-              </motion.div>
-            ))}
-          </div>
+      {/* Les plus proches */}
+      <div className="px-5 pt-4">
+        {geoError && <p className="mb-2 rounded-xl bg-orange-50 px-3 py-2 text-xs text-[#C25E00]">{geoError}</p>}
+        <h2 className="text-lg text-gray-900">{me ? 'Les plus proches de vous' : `Les plus proches de ${region ? region.chefLieu : 'Abidjan'}`}</h2>
+        <p className="mb-3 text-xs text-gray-500">Positions indicatives, au niveau de la ville.</p>
+        <div className="space-y-2">
+          {nearest.map(p => (
+            <button key={p.item.id} onClick={() => focus(p)} className="flex w-full items-center gap-3 rounded-2xl bg-white p-2.5 text-left ring-1 ring-orange-100 hover:bg-orange-50">
+              <ImageWithFallback src={p.item.image} alt="" className="h-14 w-14 shrink-0 rounded-xl object-cover" />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-sm text-gray-900">{p.item.name}</span>
+                <span className="flex items-center gap-1.5 text-xs text-gray-500">
+                  <span className="size-2 rounded-full" style={{ background: COLORS[p.item.category] }} /> {p.item.subCategory} · {p.item.city}
+                </span>
+              </span>
+              <span className="shrink-0 rounded-full bg-orange-50 px-2 py-0.5 text-xs font-medium text-[#C25E00]">{fmtKm(p.km)}</span>
+            </button>
+          ))}
         </div>
-      )}
+      </div>
 
-      {/* Bottom Navigation */}
       <BottomNav active="home" onNavigate={onNavigate} language={language} />
     </div>
   );

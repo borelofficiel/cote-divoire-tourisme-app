@@ -24,14 +24,14 @@ export interface CityInfo {
 }
 
 export const CITIES: CityInfo[] = [
-  { name: 'Abidjan', region: 'Lagunes', zone: 'Littoral', tagline: 'Lagune, Plateau et nuits ivoiriennes', image: HERO('plateauNight'), lat: 5.36, lng: -4.008 },
+  { name: 'Abidjan', region: 'District autonome d’Abidjan', zone: 'Littoral', tagline: 'Lagune, Plateau et nuits ivoiriennes', image: HERO('plateauNight'), lat: 5.36, lng: -4.008 },
   { name: 'Grand-Bassam', region: 'Sud-Comoé', zone: 'Littoral', tagline: 'Ville historique, patrimoine UNESCO', image: HERO('bassamColonial'), lat: 5.211, lng: -3.738 },
   { name: 'Assinie', region: 'Sud-Comoé', zone: 'Littoral', tagline: 'Plages entre océan et lagune', image: HERO('assinieBeach'), lat: 5.133, lng: -3.317 },
   { name: 'Jacqueville', region: 'Grands-Ponts', zone: 'Littoral', tagline: 'Presqu’île tranquille et plages', image: HERO('jacqPalms'), lat: 5.205, lng: -4.418 },
   { name: 'Sassandra', region: 'Gbôklé', zone: 'Littoral', tagline: 'Embouchure, pirogues et vieux phare', image: HERO('sassandraBay'), lat: 4.95, lng: -6.083 },
   { name: 'San-Pédro', region: 'San-Pédro', zone: 'Littoral', tagline: 'Port, cacao et plages sauvages', image: HERO('sanpedroBeach'), lat: 4.7485, lng: -6.636 },
   { name: 'Grand-Béréby', region: 'San-Pédro', zone: 'Littoral', tagline: 'Baie des Sirènes et tortues marines', image: HERO('berebySea'), lat: 4.646, lng: -6.921 },
-  { name: 'Yamoussoukro', region: 'Lacs', zone: 'Centre', tagline: 'Capitale politique et Basilique', image: HERO('basilique'), lat: 6.8276, lng: -5.2893 },
+  { name: 'Yamoussoukro', region: 'District autonome de Yamoussoukro', zone: 'Centre', tagline: 'Capitale politique et Basilique', image: HERO('basilique'), lat: 6.8276, lng: -5.2893 },
   { name: 'Bouaké', region: 'Gbêkê', zone: 'Centre', tagline: 'Cœur du pays baoulé, carnaval', image: HERO('marketUmbrellas'), lat: 7.6944, lng: -5.0303 },
   { name: 'Man', region: 'Tonkpi', zone: 'Ouest', tagline: 'Cascades, montagnes et masques', image: HERO('dentMan'), lat: 7.4125, lng: -7.5547 },
   { name: 'Taï', region: 'Cavally', zone: 'Ouest', tagline: 'Forêt primaire et chimpanzés', image: HERO('chimp'), lat: 5.8667, lng: -7.4667 },
@@ -86,7 +86,7 @@ export interface CatalogItem {
   /** Festivals : mois principal (voir MONTHS) et période */
   month?: string;
   date?: string;
-  /** Maquis : distinction « Maquis Étoilés » (1 à 3) */
+  /** Ancienne note des maquis (non affichée : phase de référencement, la labellisation viendra ensuite) */
   stars?: number;
 }
 

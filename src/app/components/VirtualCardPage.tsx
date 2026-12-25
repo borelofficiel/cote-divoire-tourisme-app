@@ -2,7 +2,6 @@ import { motion } from 'motion/react';
 import { Eye, EyeOff, Plus, ArrowLeftRight, Gift, Clock, TrendingUp, Smartphone, Menu } from 'lucide-react';
 import { useState } from 'react';
 import { BottomNav } from './BottomNav';
-import { BRAND_NAME, BrandLogo } from './BrandLogo';
 
 interface VirtualCardPageProps {
   language: 'fr' | 'en' | 'ar';
@@ -100,15 +99,15 @@ export function VirtualCardPage({ language, onNavigate, onOpenMenu }: VirtualCar
             </div>
 
             <div className="relative z-10">
-              {/* Card Header */}
-              <div className="flex items-center justify-between gap-3 mb-8">
+              {/* Card Header : Carte Tourisme + VISA, sans co-branding */}
+              <div className="flex items-start justify-between gap-3 mb-8">
                 <div>
-                  <p className="text-white/80 text-sm mb-1">
-                    {language === 'fr' ? 'Carte Virtuelle' : language === 'en' ? 'Virtual Card' : 'بطاقة افتراضية'}
+                  <p className="text-xl font-semibold tracking-tight">Carte Tourisme</p>
+                  <p className="text-xs text-white/70">
+                    {language === 'fr' ? 'Carte virtuelle prépayée' : language === 'en' ? 'Prepaid virtual card' : 'بطاقة افتراضية مسبقة الدفع'}
                   </p>
-                  <p className="text-xs text-white/60">VISA</p>
                 </div>
-                <BrandLogo className="w-28 min-w-0 shrink-0" />
+                <span className="text-3xl font-black italic tracking-tight leading-none" aria-label="VISA">VISA</span>
               </div>
 
               {/* Card Number */}
@@ -127,7 +126,7 @@ export function VirtualCardPage({ language, onNavigate, onOpenMenu }: VirtualCar
                   <p className="text-white/60 text-xs mb-1">
                     {language === 'fr' ? 'Titulaire' : language === 'en' ? 'Cardholder' : 'حامل البطاقة'}
                   </p>
-                  <p className="text-sm">{BRAND_NAME}</p>
+                  <p className="text-sm uppercase tracking-wide">{language === 'fr' ? 'Nom du titulaire' : language === 'en' ? 'Cardholder name' : 'اسم حامل البطاقة'}</p>
                 </div>
                 <div className="text-right">
                   <p className="text-white/60 text-xs mb-1">

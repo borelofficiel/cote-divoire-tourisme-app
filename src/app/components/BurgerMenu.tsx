@@ -1,5 +1,5 @@
 import { motion, AnimatePresence } from 'motion/react';
-import { X, Map, Compass, Calendar, PartyPopper, Flame, Phone, Wrench, Heart, Settings, HelpCircle, Shield, FileText, Camera } from 'lucide-react';
+import { X, Map, Compass, Calendar, PartyPopper, Flame, Phone, Wrench, Heart, Settings, HelpCircle, Shield, FileText, Camera, MapPinned, LocateFixed } from 'lucide-react';
 import { BrandLogo } from './BrandLogo';
 
 interface BurgerMenuProps {
@@ -14,8 +14,10 @@ const menuSections = [
     title: { fr: 'Découvrir', en: 'Discover', de: 'Entdecken', es: 'Descubrir' },
     items: [
       { icon: Map, labelFr: 'Destinations', labelEn: 'Destinations', labelDe: 'Ziele', labelEs: 'Destinos', page: 'destinations' },
+      { icon: MapPinned, labelFr: 'Les 33 régions', labelEn: 'The 33 regions', labelDe: 'Regionen', labelEs: 'Regiones', page: 'regions' },
+      { icon: LocateFixed, labelFr: 'Carte interactive', labelEn: 'Interactive map', labelDe: 'Karte', labelEs: 'Mapa', page: 'around-me' },
       { icon: PartyPopper, labelFr: 'Festivals & événements', labelEn: 'Festivals & events', labelDe: 'Festivals', labelEs: 'Festivales', page: 'events' },
-      { icon: Flame, labelFr: 'Maquis Étoilés', labelEn: 'Starred maquis', labelDe: 'Maquis', labelEs: 'Maquis', page: 'maquis' },
+      { icon: Flame, labelFr: 'Maquis référencés', labelEn: 'Listed maquis', labelDe: 'Maquis', labelEs: 'Maquis', page: 'maquis' },
       { icon: Compass, labelFr: 'Expériences', labelEn: 'Experiences', labelDe: 'Erfahrungen', labelEs: 'Experiencias', page: 'experiences' },
       { icon: Calendar, labelFr: 'Itinéraires', labelEn: 'Itineraries', labelDe: 'Routen', labelEs: 'Itinerarios', page: 'itineraries' },
     ],

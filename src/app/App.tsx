@@ -19,6 +19,8 @@ import { EventsPage } from '@/app/components/EventsPage';
 import { MaquisPage } from '@/app/components/MaquisPage';
 import { CreditsPage } from '@/app/components/CreditsPage';
 import { AroundMePage } from '@/app/components/AroundMePage';
+import { RegionsPage, RegionPage } from '@/app/components/RegionPage';
+import { Assistant } from '@/app/components/Assistant';
 import { CreateItineraryPage, CustomItinerary } from '@/app/components/CreateItineraryPage';
 import { PaymentSuccessPage } from '@/app/components/PaymentSuccessPage';
 import { ItineraryMapView } from '@/app/components/ItineraryMapView';
@@ -30,7 +32,11 @@ import { ItineraryDetailPage } from '@/app/components/ItineraryDetailPage';
 const resumableScreens = new Set<string>([
   'home', 'destinations', 'experiences', 'itineraries', 'booking', 'tools',
   'profile', 'virtual-card', 'around-me', 'agencies', 'guides', 'planners',
-  'explore', 'settings', 'events', 'maquis',
+  'explore', 'settings', 'events', 'maquis', 'regions',
+]);
+const assistantScreens = new Set<string>([
+  'home', 'destinations', 'explore', 'events', 'maquis', 'regions', 'region', 'around-me',
+  'guides', 'planners', 'agencies', 'itineraries', 'experiences', 'tools',
 ]);
 const screenStorageKey = 'cote-divoire-tourisme:screen';
 
@@ -55,6 +61,8 @@ type Screen =
   | 'events'
   | 'maquis'
   | 'credits'
+  | 'regions'
+  | 'region'
   | 'create-itinerary'
   | 'view-itinerary'
   | 'payment-success'
@@ -305,8 +313,24 @@ function App() {
 
         {currentScreen === 'credits' && <CreditsPage onBack={handleBack} />}
 
+        {currentScreen === 'regions' && (
+          <RegionsPage language={language} onBack={handleBack} onNavigate={handleNavigate} onOpenMenu={handleOpenMenu} />
+        )}
+
+        {currentScreen === 'region' && (
+          <RegionPage
+            key={selectedData?.regionId}
+            regionId={selectedData?.regionId ?? 'abidjan'}
+            language={language}
+            onBack={handleBack}
+            onNavigate={handleNavigate}
+            onOpenMenu={handleOpenMenu}
+          />
+        )}
+
         {currentScreen === 'around-me' && (
           <AroundMePage 
+            initialRegionId={selectedData?.regionId ?? null}
             language={language}
             onBack={handleBack}
             onNavigate={handleNavigate}
@@ -386,6 +410,9 @@ function App() {
             onOpenMenu={handleOpenMenu}
           />
         )}
+
+        {/* Assistant (chat) sur les écrans de découverte */}
+        {assistantScreens.has(currentScreen) && <Assistant onNavigate={handleNavigate} />}
 
         {/* Burger Menu */}
         <BurgerMenu

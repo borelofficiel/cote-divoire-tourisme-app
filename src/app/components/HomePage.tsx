@@ -1,7 +1,8 @@
 import { motion } from 'motion/react';
-import { Map, Compass, MapPin, Users, BookOpen, Plus, Settings, Menu, ChevronDown, Star } from 'lucide-react';
+import { Map, Compass, MapPin, Users, BookOpen, Plus, Settings, Menu, ChevronDown, Star, BadgeCheck } from 'lucide-react';
 import { BottomNav } from './BottomNav';
 import { BrandLogo } from './BrandLogo';
+import { ThemesBanner, RegionsBanner } from './HomeBanners';
 import { useState, useEffect } from 'react';
 import { CITIES, FESTIVALS, MAQUIS, getCity } from '../data/catalog';
 import { photo } from '../data/photos';
@@ -22,7 +23,7 @@ const content = {
     services: 'Services',
     events: 'Festivals en Côte d’Ivoire – Le cœur battant de notre art de vivre',
     destinations: 'Destinations populaires',
-    maquis: 'Maquis Étoilés – A la découverte de la gastronomie ivoirienne ',
+    maquis: 'Maquis référencés – À la découverte de la gastronomie ivoirienne',
   },
   en: {
     greeting: 'Welcome to Ivory Coast',
@@ -32,7 +33,7 @@ const content = {
     services: 'Services',
     events: 'Must-see events',
     destinations: 'Popular destinations',
-    maquis: 'Maquis Étoilés – A la découverte de la gastronomie ivoirienne ',
+    maquis: 'Listed maquis – Discover Ivorian cuisine',
   },
   ar: {
     greeting: 'مرحبا بكم في ساحل العاج',
@@ -136,14 +137,12 @@ const destinations = ['Abidjan', 'Assinie', 'Grand-Bassam', 'Yamoussoukro', 'Man
   .map(c => ({ id: c.name, name: c.name, description: c.tagline, image: c.image }));
 
 const maquis = [...MAQUIS]
-  .filter(m => (m.stars ?? 0) >= 2)
-  .sort((a, b) => (b.stars ?? 0) - (a.stars ?? 0) || b.rating - a.rating)
+  .sort((a, b) => b.rating - a.rating)
   .slice(0, 10)
   .map(m => ({
     id: m.id,
     name: m.name,
     location: m.city === 'Abidjan' ? m.address : m.city,
-    stars: m.stars ?? 1,
     rating: m.rating,
     speciality: m.features.slice(0, 2).join(', '),
     image: m.image,
@@ -352,7 +351,7 @@ export function HomePage({ language, onNavigate, onOpenMenu, onLanguageChange }:
           {[
             { page: 'destinations', title: 'Destinations', sub: `${CITIES.length} villes`, img: photo('dentMan', 960), span: 'col-span-2 h-40' },
             { page: 'events', title: 'Festivals', sub: `${FESTIVALS.length} rendez-vous`, img: photo('abissa', 500), span: 'h-36' },
-            { page: 'maquis', title: 'Maquis Étoilés', sub: `${MAQUIS.length} adresses`, img: photo('grillNight', 500), span: 'h-36' },
+            { page: 'maquis', title: 'Maquis référencés', sub: `${MAQUIS.length} adresses`, img: photo('grillNight', 500), span: 'h-36' },
           ].map(tile => (
             <button
               key={tile.page}
@@ -508,7 +507,7 @@ export function HomePage({ language, onNavigate, onOpenMenu, onLanguageChange }:
           </div>
         </motion.section>
 
-        {/* Maquis Étoilés Section - Après Événements et Destinations */}
+        {/* Maquis référencés - Après Événements et Destinations */}
         <motion.section
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -519,13 +518,13 @@ export function HomePage({ language, onNavigate, onOpenMenu, onLanguageChange }:
             <button onClick={() => onNavigate('maquis')} className="text-[#FF8C00] text-sm">Voir tout</button>
           </div>
           
-          {/* Description des Maquis Étoilés */}
+          {/* Description des maquis référencés */}
           <p className="text-sm text-gray-600 mb-4">
             {language === 'fr' 
               ? `Le maquis est le lieu emblématique de découverte de la gastronomie ivoirienne. Qu'il soit installé dans un espace clos ou, le plus souvent, en plein air, il incarne la convivialité, le partage et l'art de vivre local.
-Les Maquis Étoilés sont une sélection des meilleurs établissements de Côte d'Ivoire, distingués pour la qualité de leurs plats, leur hygiène, leur accueil et leur professionnalisme.`
+Les maquis présentés ici sont référencés par Côte d'Ivoire Tourisme : une première étape pour les faire connaître, avant une future labellisation.`
               : language === 'en'
-              ? 'Starred Maquis are a selection of the best maquis in Côte d\'Ivoire, recognized for their service quality, hygiene, hospitality and professionalism.'
+              ? 'These maquis are listed by Côte d\'Ivoire Tourisme: a first step to make them known, before a future label.'
               : 'المطاعم المميزة هي مجموعة مختارة من أفضل المطاعم في ساحل العاج، معترف بها لجودة خدماتها والنظافة والضيافة والاحترافية.'
             }
           </p>
@@ -554,11 +553,9 @@ Les Maquis Étoilés sont une sélection des meilleurs établissements de Côte 
                     <span className="font-bold">{maqui.rating}</span>
                   </div>
                   
-                  {/* Étoiles oranges à droite de l'image */}
-                  <div className="absolute top-3 right-3 bg-[#FF8C00] text-white text-xs px-3 py-1 rounded-full flex items-center gap-1">
-                    {Array.from({ length: maqui.stars }).map((_, i) => (
-                      <Star key={i} className="w-3 h-3 fill-white" />
-                    ))}
+                  {/* Badge de référencement */}
+                  <div className="absolute top-3 right-3 bg-[#FF8C00] text-white text-xs px-2.5 py-1 rounded-full flex items-center gap-1">
+                    <BadgeCheck className="w-3.5 h-3.5" /> Référencé
                   </div>
                 </div>
                 <div className="p-4">
@@ -573,6 +570,10 @@ Les Maquis Étoilés sont une sélection des meilleurs établissements de Côte 
             ))}
           </div>
         </motion.section>
+
+        {/* Bandeaux demandés par CIV Tourisme : thématiques puis régions */}
+        <ThemesBanner onNavigate={onNavigate} />
+        <RegionsBanner onNavigate={onNavigate} />
       </div>
 
       {/* Bottom Navigation */}

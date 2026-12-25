@@ -1,5 +1,5 @@
 import { motion } from 'motion/react';
-import { ArrowLeft, Menu, Search, X, MapPin, Star, ArrowUpRight } from 'lucide-react';
+import { ArrowLeft, Menu, Search, X, MapPin, Star, ArrowUpRight, BadgeCheck } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { BottomNav } from './BottomNav';
 import { BrandSignature } from './BrandLogo';
@@ -45,8 +45,8 @@ function MaquisCard({ item, index, onOpen }: { item: CatalogItem; index: number;
       <div className="relative h-44 overflow-hidden">
         <ImageWithFallback src={item.image} alt={item.name} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
-        <span className="absolute left-3 top-3 flex items-center gap-0.5 rounded-full bg-[#FF8C00] px-2.5 py-1" aria-label={`${item.stars} étoile(s)`}>
-          {Array.from({ length: item.stars ?? 1 }).map((_, i) => <Star key={i} className="h-3.5 w-3.5 fill-white text-white" />)}
+        <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-[#FF8C00] px-2.5 py-1 text-xs font-medium text-white">
+          <BadgeCheck className="h-3.5 w-3.5" /> Référencé
         </span>
         <span className="absolute right-3 top-3 flex items-center gap-1 rounded-full bg-white/95 px-2 py-1 text-xs font-semibold text-gray-900">
           <Star className="h-3 w-3 fill-[#FF8C00] text-[#FF8C00]" /> {item.rating.toFixed(1)}
@@ -78,18 +78,17 @@ function MaquisCard({ item, index, onOpen }: { item: CatalogItem; index: number;
 
 export function MaquisPage({ language, onBack, onNavigate, onOpenMenu }: MaquisPageProps) {
   const [city, setCity] = useState<string | null>(null);
-  const [minStars, setMinStars] = useState(0);
   const [query, setQuery] = useState('');
 
   const results = useMemo(
     () =>
-      MAQUIS.filter(m => (!city || m.city === city) && (m.stars ?? 0) >= minStars && matchesQuery(m, query))
-        .sort((a, b) => (b.stars ?? 0) - (a.stars ?? 0) || b.rating - a.rating),
-    [city, minStars, query],
+      MAQUIS.filter(m => (!city || m.city === city) && matchesQuery(m, query))
+        .sort((a, b) => b.rating - a.rating),
+    [city, query],
   );
 
-  const active = [city, minStars > 0, query.trim()].filter(Boolean).length;
-  const reset = () => { setCity(null); setMinStars(0); setQuery(''); };
+  const active = [city, query.trim()].filter(Boolean).length;
+  const reset = () => { setCity(null); setQuery(''); };
 
   return (
     <div className="min-h-screen bg-[#FFF6EB] pb-24">
@@ -103,9 +102,9 @@ export function MaquisPage({ language, onBack, onNavigate, onOpenMenu }: MaquisP
             <button onClick={onOpenMenu} aria-label="Menu" className="rounded-full bg-white/20 p-2 backdrop-blur-sm hover:bg-white/30"><Menu className="h-5 w-5" /></button>
           </div>
           <p className="mt-8 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/90">Gastronomie ivoirienne</p>
-          <h1 className="text-[clamp(2rem,8.5vw,2.9rem)] leading-[0.95] tracking-[-0.03em]">Maquis Étoilés</h1>
+          <h1 className="text-[clamp(2rem,8.5vw,2.9rem)] leading-[0.95] tracking-[-0.03em]">Maquis référencés</h1>
           <p className="mt-2 max-w-sm text-sm text-white/90">
-            Le maquis, c’est la convivialité ivoirienne : {MAQUIS.length} adresses dans {MAQUIS_CITIES.length} villes, notées de 1 à 3 étoiles pour leurs plats, leur hygiène et leur accueil.
+            Le maquis, c’est la convivialité ivoirienne : {MAQUIS.length} adresses référencées dans {MAQUIS_CITIES.length} villes. Le référencement est la première étape, avant une future labellisation.
           </p>
           <div className="mt-5">
             <SearchBar
@@ -143,17 +142,6 @@ export function MaquisPage({ language, onBack, onNavigate, onOpenMenu }: MaquisP
           <button className={chip(!city)} onClick={() => setCity(null)}>Toutes les villes</button>
           {MAQUIS_CITIES.map(c => (
             <button key={c} className={chip(city === c)} onClick={() => setCity(city === c ? null : c)}>{c}</button>
-          ))}
-        </div>
-        <div className="flex gap-2">
-          {[0, 2, 3].map(s => (
-            <button
-              key={s}
-              onClick={() => setMinStars(s)}
-              className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs transition-colors ${minStars === s ? 'bg-orange-700 text-white' : 'bg-orange-100 text-[#C25E00] hover:bg-orange-200'}`}
-            >
-              {s === 0 ? 'Toutes les étoiles' : <>{'★'.repeat(s)}{s < 3 ? ' et +' : ''}</>}
-            </button>
           ))}
         </div>
       </div>

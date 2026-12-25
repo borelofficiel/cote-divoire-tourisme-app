@@ -738,7 +738,7 @@ Généré le ${new Date().toLocaleDateString('fr-FR')}
                           <p className="mb-1 flex items-center gap-1 text-xs text-gray-500">
                             <Star className="h-3 w-3 fill-[#FFB547] text-[#FFB547]" />
                             {item.rating.toFixed(1)} · {item.city}
-                            {item.stars ? ` · ${'★'.repeat(item.stars)}` : ''}
+                            {item.subCategory === 'Maquis' ? ' · Référencé' : ''}
                           </p>
                           {item.date && (
                             <p className={`mb-1 inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] ${duringTrip ? 'bg-emerald-50 text-emerald-700' : 'bg-gray-100 text-gray-500'}`}>
