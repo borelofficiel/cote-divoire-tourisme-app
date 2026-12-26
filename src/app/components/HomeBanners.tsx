@@ -1,15 +1,99 @@
-import { ReactNode } from 'react';
+import { MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent, ReactNode, useEffect, useRef } from 'react';
 import { ArrowUpRight, MapPin } from 'lucide-react';
 import { THEMES, Theme } from '../data/themes';
 import { REGIONS, Region, citiesInRegion, itemsInRegion, regionCover } from '../data/regions';
 import { photo } from '../data/photos';
 
-/** Bandeau qui défile tout seul ; le contenu est doublé pour une boucle sans à-coup. */
+/**
+ * Bandeau qui défile tout seul ET à la main (doigt, molette, glisser à la souris).
+ * Le contenu est doublé : quand on dépasse une moitié, on recale sans à-coup pour boucler à l'infini.
+ * L'auto-défilement se met en pause au survol ou dès qu'on le touche, puis reprend après 2,5 s.
+ */
 function Marquee({ children, duration }: { children: ReactNode; duration: number }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const half = useRef<HTMLDivElement>(null);
+  const hover = useRef(false);
+  const pausedUntil = useRef(0);
+  const drag = useRef<{ x: number; left: number; moved: boolean } | null>(null);
+  const justDragged = useRef(false);
+
+  const pause = (ms = 2500) => { pausedUntil.current = performance.now() + ms; };
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let raf = 0;
+    let last = performance.now();
+    let pos = el.scrollLeft;
+
+    const tick = (t: number) => {
+      const dt = Math.min(0.1, (t - last) / 1000);
+      last = t;
+      const w = half.current?.offsetWidth ?? 0;
+      const userActive = hover.current || drag.current || t < pausedUntil.current;
+      if (w) {
+        // boucle infinie dans les deux sens
+        if (el.scrollLeft >= w) el.scrollLeft -= w;
+        else if (el.scrollLeft <= 0 && userActive) el.scrollLeft += w;
+      }
+      if (!reduce && w && !userActive) {
+        pos += (w / duration) * dt;
+        if (pos >= w) pos -= w;
+        el.scrollLeft = pos;
+      } else {
+        pos = el.scrollLeft;
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [duration]);
+
+  // Glisser à la souris (le doigt utilise le défilement natif)
+  const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== 'mouse' || !ref.current) return;
+    drag.current = { x: e.clientX, left: ref.current.scrollLeft, moved: false };
+  };
+  const onPointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
+    const d = drag.current;
+    if (!d || !ref.current) return;
+    const dx = e.clientX - d.x;
+    if (Math.abs(dx) > 5) d.moved = true;
+    ref.current.scrollLeft = d.left - dx;
+  };
+  const endDrag = () => {
+    if (drag.current?.moved) justDragged.current = true;
+    drag.current = null;
+    pause();
+  };
+  // Un glisser ne doit pas ouvrir la carte sous le curseur
+  const onClickCapture = (e: ReactMouseEvent) => {
+    if (justDragged.current) {
+      e.preventDefault();
+      e.stopPropagation();
+      justDragged.current = false;
+    }
+  };
+
   return (
-    <div className="marquee -mx-6" style={{ ['--marquee-duration' as string]: `${duration}s` }}>
-      <div className="marquee-track">
-        <div className="flex gap-3 pl-6 pr-3">{children}</div>
+    <div
+      ref={ref}
+      className="marquee scrollbar-hide -mx-6 cursor-grab select-none overflow-x-auto active:cursor-grabbing"
+      onPointerEnter={e => { if (e.pointerType === 'mouse') hover.current = true; }}
+      onPointerLeave={() => { hover.current = false; if (drag.current) endDrag(); pause(800); }}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={endDrag}
+      onTouchStart={() => pause()}
+      onTouchMove={() => pause()}
+      onTouchEnd={() => pause()}
+      onWheel={() => pause()}
+      onClickCapture={onClickCapture}
+      onDragStart={e => e.preventDefault()}
+    >
+      <div className="flex w-max pl-6">
+        <div ref={half} className="flex gap-3 pr-3">{children}</div>
         <div className="flex gap-3 pr-3" aria-hidden="true">{children}</div>
       </div>
     </div>
