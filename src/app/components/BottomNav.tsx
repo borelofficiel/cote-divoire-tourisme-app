@@ -1,4 +1,4 @@
-import { Home, CreditCard, Calendar, User } from 'lucide-react';
+import { House, WalletCards, Route, CircleUserRound } from 'lucide-react';
 
 interface BottomNavProps {
   active: 'home' | 'card' | 'trips' | 'profile';
@@ -8,7 +8,7 @@ interface BottomNavProps {
 
 const navItems = {
   home: {
-    icon: Home,
+    icon: House,
     labelFr: 'Accueil',
     labelEn: 'Home',
     labelAr: 'الرئيسية',
@@ -17,7 +17,7 @@ const navItems = {
     page: 'home',
   },
   card: {
-    icon: CreditCard,
+    icon: WalletCards,
     labelFr: 'Carte',
     labelEn: 'Card',
     labelAr: 'بطاقة',
@@ -26,7 +26,7 @@ const navItems = {
     page: 'virtual-card',
   },
   trips: {
-    icon: Calendar,
+    icon: Route,
     labelFr: 'Voyage',
     labelEn: 'Trips',
     labelAr: 'رحلات',
@@ -35,7 +35,7 @@ const navItems = {
     page: 'itineraries',
   },
   profile: {
-    icon: User,
+    icon: CircleUserRound,
     labelFr: 'Profil',
     labelEn: 'Profile',
     labelAr: 'حساب',
@@ -47,8 +47,12 @@ const navItems = {
 
 export function BottomNav({ active, onNavigate, language }: BottomNavProps) {
   return (
-    <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 px-6 py-3 max-w-lg mx-auto z-50">
-      <div className="flex justify-around items-center">
+    <nav
+      aria-label="Navigation principale"
+      className="fixed inset-x-0 bottom-0 z-50 mx-auto max-w-lg border-t border-orange-100/80 bg-white/90 px-3 pt-2 backdrop-blur-xl shadow-[0_-8px_24px_-18px_rgba(120,50,0,0.45)]"
+      style={{ paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom))' }}
+    >
+      <div className="flex items-center justify-around">
         {Object.entries(navItems).map(([key, item]) => {
           const isActive = active === key;
           const Icon = item.icon;
@@ -59,16 +63,20 @@ export function BottomNav({ active, onNavigate, language }: BottomNavProps) {
               key={key}
               aria-current={isActive ? 'page' : undefined}
               onClick={() => onNavigate(item.page)}
-              className={`flex flex-col items-center gap-1 transition-colors ${
-                isActive ? 'text-[#FF8C00]' : 'text-gray-400'
-              }`}
+              className="group flex min-w-[64px] flex-col items-center gap-0.5 rounded-2xl py-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF8C00]"
             >
-              <Icon className="w-6 h-6" />
-              <span className="text-xs">{label}</span>
+              <span
+                className={`grid h-8 w-14 place-items-center rounded-full transition-colors duration-300 ${
+                  isActive ? 'bg-orange-50 text-[#FF8C00]' : 'text-gray-400 group-hover:text-gray-600'
+                }`}
+              >
+                <Icon className="h-[22px] w-[22px]" strokeWidth={isActive ? 2.4 : 1.9} />
+              </span>
+              <span className={`text-[11px] transition-colors ${isActive ? 'font-semibold text-[#FF8C00]' : 'text-gray-500'}`}>{label}</span>
             </button>
           );
         })}
       </div>
-    </div>
+    </nav>
   );
 }

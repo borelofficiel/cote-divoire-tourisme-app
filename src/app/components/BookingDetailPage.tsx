@@ -1,5 +1,5 @@
 import { motion } from 'motion/react';
-import { ArrowLeft, Calendar, Users, Clock, CreditCard, Check, MapPin, Star, Info, Download } from 'lucide-react';
+import { ArrowLeft, Calendar, Users, Clock, CreditCard, Check, MapPin, Star, Info, Download, Smartphone, PartyPopper, Route, Navigation } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import QRCode from 'qrcode';
 import { BRAND_NAME } from './BrandLogo';
@@ -13,6 +13,8 @@ interface BookingDetailPageProps {
 
 export function BookingDetailPage({ language, onBack, onNavigate, bookingData }: BookingDetailPageProps) {
   const { item, cityContext } = bookingData;
+  // Événements, festivals et visites libres : rien à payer
+  const free = item.price === 0;
   const [step, setStep] = useState<'details' | 'payment'>('details');
   
   // Form state
@@ -251,17 +253,17 @@ Statut: PAYÉ ✓
           </button>
           <h1 className="text-xl">
             {step === 'details' 
-              ? (language === 'fr' ? 'Détails de réservation' : 'Booking details')
+              ? (free ? (language === 'fr' ? 'Découvrir' : 'Discover') : (language === 'fr' ? 'Détails de réservation' : 'Booking details'))
               : (language === 'fr' ? 'Paiement' : 'Payment')}
           </h1>
           <div className="w-10"></div>
         </div>
 
         {/* Progress Steps */}
-        <div className="flex items-center justify-center gap-2 mt-6">
+        {!free && <div className="flex items-center justify-center gap-2 mt-6">
           <div className={`h-2 w-16 rounded-full ${step === 'details' ? 'bg-white' : 'bg-white/40'}`}></div>
           <div className={`h-2 w-16 rounded-full ${step === 'payment' ? 'bg-white' : 'bg-white/40'}`}></div>
-        </div>
+        </div>}
       </div>
 
       {step === 'details' ? (
@@ -308,6 +310,43 @@ Statut: PAYÉ ✓
             </div>
           </div>
 
+          {free ? (
+            <div className="rounded-[24px] bg-white p-5 shadow-md ring-1 ring-orange-100/80">
+              <div className="flex items-start gap-3">
+                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-[15px] bg-gradient-to-br from-[#FFA53A] via-[#FF8C00] to-[#E86A00] text-white">
+                  <PartyPopper className="h-[22px] w-[22px]" />
+                </span>
+                <div>
+                  <p className="text-lg font-semibold text-gray-900">Entrée libre</p>
+                  <p className="mt-0.5 text-sm leading-relaxed text-gray-600">
+                    {item.category === 'Festivals & événements'
+                      ? 'Les événements sont gratuits : pas de réservation ni de paiement, venez simplement profiter de la fête.'
+                      : 'Accès libre : aucune réservation ni paiement nécessaire.'}
+                  </p>
+                </div>
+              </div>
+              {(item.date || item.month) && (
+                <p className="mt-4 flex items-center gap-2 rounded-2xl bg-[#FFF6EB] px-4 py-3 text-sm text-gray-800">
+                  <Calendar className="h-4 w-4 text-[#FF8C00]" /> {item.date ?? item.month}
+                </p>
+              )}
+              <div className="mt-4 grid gap-2">
+                <button
+                  onClick={() => onNavigate('create-itinerary')}
+                  className="flex h-12 items-center justify-center gap-2 rounded-2xl bg-[#FF8C00] font-medium text-white shadow-[0_10px_24px_-12px_rgba(255,140,0,0.9)] active:scale-[0.98]"
+                >
+                  <Route className="h-5 w-5" /> Ajouter à mon itinéraire
+                </button>
+                <a
+                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${item.name}, ${item.address ?? item.city}, Côte d'Ivoire`)}`}
+                  target="_blank" rel="noreferrer"
+                  className="flex h-12 items-center justify-center gap-2 rounded-2xl font-medium text-gray-800 ring-1 ring-gray-200 hover:bg-gray-50"
+                >
+                  <Navigation className="h-5 w-5" /> Comment y aller
+                </a>
+              </div>
+            </div>
+          ) : (<>
           {/* Booking Form */}
           <div className="bg-white rounded-2xl p-6 shadow-md space-y-4">
             <h3 className="text-lg text-gray-800 mb-4">
@@ -456,6 +495,7 @@ Statut: PAYÉ ✓
           >
             {language === 'fr' ? 'Continuer vers le paiement' : 'Continue to payment'}
           </button>
+          </>)}
         </div>
       ) : (
         // Payment Step
@@ -535,8 +575,8 @@ Statut: PAYÉ ✓
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 bg-gray-100 rounded-xl flex items-center justify-center">
-                    <span className="text-2xl">📱</span>
+                  <div className="w-12 h-12 bg-orange-50 ring-1 ring-orange-100 rounded-[15px] flex items-center justify-center">
+                    <Smartphone className="h-[22px] w-[22px] text-[#E87800]" strokeWidth={2.1} />
                   </div>
                   <div className="text-left">
                     <p className="text-gray-800 font-semibold">Mobile Money</p>

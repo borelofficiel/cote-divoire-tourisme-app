@@ -1,5 +1,6 @@
 import { motion } from 'motion/react';
-import { ArrowLeft, DollarSign, Cloud, AlertTriangle, CheckSquare, MapIcon, Phone, Menu } from 'lucide-react';
+import { ArrowLeft, Coins, CloudSun, Siren, ListChecks, MapIcon, Phone, Menu, Sun, CloudRain, ShieldAlert, Flame, Ambulance, LifeBuoy, Landmark, Droplets, Wind, Hammer } from 'lucide-react';
+import { AppIcon } from './AppIcon';
 import { useState } from 'react';
 import { BottomNav } from './BottomNav';
 
@@ -13,7 +14,7 @@ interface ToolsPageProps {
 const tools = [
   {
     id: 'converter',
-    icon: DollarSign,
+    icon: Coins,
     nameFr: 'Convertisseur',
     nameEn: 'Currency Converter',
     nameAr: 'محول العملات',
@@ -24,7 +25,7 @@ const tools = [
   },
   {
     id: 'weather',
-    icon: Cloud,
+    icon: CloudSun,
     nameFr: 'Météo',
     nameEn: 'Weather',
     nameAr: 'الطقس',
@@ -35,7 +36,7 @@ const tools = [
   },
   {
     id: 'alerts',
-    icon: AlertTriangle,
+    icon: Siren,
     nameFr: 'Alertes sécurité',
     nameEn: 'Safety Alerts',
     nameAr: 'تنبيهات الأمان',
@@ -46,7 +47,7 @@ const tools = [
   },
   {
     id: 'checklist',
-    icon: CheckSquare,
+    icon: ListChecks,
     nameFr: 'Checklist voyage',
     nameEn: 'Travel Checklist',
     nameAr: 'قائمة السفر',
@@ -80,11 +81,11 @@ const tools = [
 ];
 
 const emergencyNumbers = [
-  { name: 'Police', number: '110', icon: '🚓' },
-  { name: 'Pompiers', number: '180', icon: '🚒' },
-  { name: 'Ambulance', number: '185', icon: '🚑' },
-  { name: 'Assistance Touristique', number: '+225 27 20 30 40 50', icon: '🏖️' },
-  { name: 'Ambassade France', number: '+225 27 22 40 04 04', icon: '🇫🇷' },
+  { name: 'Police', number: '110', icon: ShieldAlert },
+  { name: 'Pompiers', number: '180', icon: Flame },
+  { name: 'Ambulance', number: '185', icon: Ambulance },
+  { name: 'Assistance Touristique', number: '+225 27 20 30 40 50', icon: LifeBuoy },
+  { name: 'Ambassade France', number: '+225 27 22 40 04 04', icon: Landmark },
 ];
 
 const weatherData = {
@@ -94,11 +95,11 @@ const weatherData = {
   humidity: '75%',
   wind: '15 km/h',
   forecast: [
-    { day: 'Lun', temp: '29°', icon: '☀️' },
-    { day: 'Mar', temp: '27°', icon: '⛅' },
-    { day: 'Mer', temp: '26°', icon: '🌧️' },
-    { day: 'Jeu', temp: '28°', icon: '☀️' },
-    { day: 'Ven', temp: '30°', icon: '☀️' },
+    { day: 'Lun', temp: '29°', icon: Sun },
+    { day: 'Mar', temp: '27°', icon: CloudSun },
+    { day: 'Mer', temp: '26°', icon: CloudRain },
+    { day: 'Jeu', temp: '28°', icon: Sun },
+    { day: 'Ven', temp: '30°', icon: Sun },
   ],
 };
 
@@ -172,9 +173,7 @@ export function ToolsPage({ language, onBack, onNavigate, onOpenMenu }: ToolsPag
                   onClick={() => setSelectedTool(tool.id)}
                   className="bg-white rounded-2xl p-5 shadow-md hover:shadow-xl transition-all active:scale-95"
                 >
-                  <div className={`bg-gradient-to-br ${tool.color} w-14 h-14 rounded-xl flex items-center justify-center mb-3`}>
-                    <tool.icon className="w-7 h-7 text-white" />
-                  </div>
+                  <AppIcon icon={tool.icon} tone="solid" size="lg" className="mb-3" />
                   <h3 className="text-gray-800 mb-1 text-left">
                     {language === 'fr' ? tool.nameFr : language === 'en' ? tool.nameEn : tool.nameAr}
                   </h3>
@@ -262,11 +261,11 @@ export function ToolsPage({ language, onBack, onNavigate, onOpenMenu }: ToolsPag
                   <div className="text-5xl mb-2">{weatherData.temp}</div>
                   <div className="text-xl">{weatherData.condition}</div>
                 </div>
-                <div className="text-6xl">☀️</div>
+                <Sun className="h-16 w-16 text-white" strokeWidth={1.6} />
               </div>
               <div className="flex justify-around text-sm">
-                <div>💧 {weatherData.humidity}</div>
-                <div>💨 {weatherData.wind}</div>
+                <div className="inline-flex items-center gap-1"><Droplets className="h-4 w-4" /> {weatherData.humidity}</div>
+                <div className="inline-flex items-center gap-1"><Wind className="h-4 w-4" /> {weatherData.wind}</div>
               </div>
             </div>
 
@@ -276,7 +275,7 @@ export function ToolsPage({ language, onBack, onNavigate, onOpenMenu }: ToolsPag
                 {weatherData.forecast.map((day, index) => (
                   <div key={index} className="text-center">
                     <div className="text-xs text-gray-500 mb-1">{day.day}</div>
-                    <div className="text-2xl mb-1">{day.icon}</div>
+                    <day.icon className="mx-auto mb-1 h-6 w-6 text-[#FF8C00]" strokeWidth={2} />
                     <div className="text-sm text-gray-800">{day.temp}</div>
                   </div>
                 ))}
@@ -300,7 +299,7 @@ export function ToolsPage({ language, onBack, onNavigate, onOpenMenu }: ToolsPag
                   className="bg-white rounded-2xl p-4 shadow-md flex items-center justify-between"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="text-3xl">{emergency.icon}</div>
+                    <AppIcon icon={emergency.icon} tone="solid" />
                     <div>
                       <h3 className="text-gray-800">{emergency.name}</h3>
                       <p className="text-sm text-gray-500">Disponible 24/7</p>
@@ -370,7 +369,7 @@ export function ToolsPage({ language, onBack, onNavigate, onOpenMenu }: ToolsPag
           </motion.div>
         ) : (
           <div className="text-center py-12">
-            <div className="text-6xl mb-4">🚧</div>
+            <AppIcon icon={Hammer} size="lg" className="mx-auto mb-4" />
             <h3 className="text-lg text-gray-800 mb-2">En développement</h3>
             <p className="text-gray-600">Cette fonctionnalité sera bientôt disponible</p>
           </div>

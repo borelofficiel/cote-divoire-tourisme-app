@@ -1,5 +1,5 @@
 import { motion, AnimatePresence } from 'motion/react';
-import { ArrowLeft, Plus, X, Calendar, Save, Trash2, Menu, UtensilsCrossed, Bed, Camera, Download, CreditCard, Flame, PartyPopper, Car, Search, Star, CalendarDays, ChevronLeft, ChevronRight, Check, Sparkles } from 'lucide-react';
+import { ArrowLeft, Plus, X, Calendar, Save, Trash2, Menu, UtensilsCrossed, Bed, Camera, Download, CreditCard, Flame, PartyPopper, Car, Search, Star, CalendarDays, ChevronLeft, ChevronRight, Check, Sparkles, Lock } from 'lucide-react';
 import { ReactNode, useMemo, useState } from 'react';
 import { CATALOG, CITIES, CITY_NAMES, CatalogItem, MONTHS, formatPrice, matchesQuery } from '../data/catalog';
 import { BRAND_NAME } from './BrandLogo';
@@ -932,7 +932,7 @@ Généré le ${new Date().toLocaleDateString('fr-FR')}
                 <div className="text-sm opacity-90">{language === 'fr' ? 'Montant à payer' : 'Amount to pay'}</div>
                 {paymentMethod === 'sublime' && (
                   <div className="text-sm opacity-90 mt-1">
-                    ✨ {language === 'fr' ? 'Économie de' : 'Savings of'} {(calculateTotalPrice() * 0.3).toLocaleString()} FCFA
+                    <Sparkles className="mr-1 inline h-3.5 w-3.5 -translate-y-px" /> {language === 'fr' ? 'Économie de' : 'Savings of'} {(calculateTotalPrice() * 0.3).toLocaleString()} FCFA
                   </div>
                 )}
               </div>
@@ -1097,7 +1097,7 @@ Généré le ${new Date().toLocaleDateString('fr-FR')}
                   </button>
 
                   <p className="text-xs text-gray-500 text-center">
-                    🔒 {language === 'fr' ? 'Paiement 100% sécurisé' : '100% secure payment'}
+                    <Lock className="mr-1 inline h-3 w-3 -translate-y-px" /> {language === 'fr' ? 'Paiement 100% sécurisé' : '100% secure payment'}
                   </p>
                 </div>
               </div>

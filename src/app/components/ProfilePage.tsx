@@ -1,5 +1,6 @@
 import { motion } from 'motion/react';
-import { ArrowLeft, Heart, Calendar, MapPin, Settings, LogOut, Bell, Globe, CreditCard, Menu } from 'lucide-react';
+import { ArrowLeft, Heart, Route, MapPin, Settings, LogOut, Bell, Globe, WalletCards, Menu, ChevronRight } from 'lucide-react';
+import { AppIcon } from './AppIcon';
 import { BottomNav } from './BottomNav';
 
 interface ProfilePageProps {
@@ -12,7 +13,7 @@ interface ProfilePageProps {
 const userStats = [
   { label: 'Destinations visitées', value: '12', icon: MapPin, color: 'from-orange-500 to-orange-600' },
   { label: 'Favoris', value: '24', icon: Heart, color: 'from-red-500 to-red-600' },
-  { label: 'Voyages planifiés', value: '3', icon: Calendar, color: 'from-orange-600 to-red-500' },
+  { label: 'Voyages planifiés', value: '3', icon: Route, color: 'from-orange-600 to-red-500' },
 ];
 
 const favorites = [
@@ -53,7 +54,7 @@ const upcomingTrips = [
 const menuItems = [
   { icon: Bell, labelFr: 'Notifications', labelEn: 'Notifications', labelAr: 'إشعارات', page: 'settings' },
   { icon: Globe, labelFr: 'Langue', labelEn: 'Language', labelAr: 'لغة', page: 'settings' },
-  { icon: CreditCard, labelFr: 'Paiements', labelEn: 'Payments', labelAr: 'المدفوعات', page: 'virtual-card' },
+  { icon: WalletCards, labelFr: 'Paiements', labelEn: 'Payments', labelAr: 'المدفوعات', page: 'virtual-card' },
   { icon: Settings, labelFr: 'Paramètres', labelEn: 'Settings', labelAr: 'إعدادات', page: 'settings' },
 ];
 
@@ -102,9 +103,7 @@ export function ProfilePage({ language, onBack, onNavigate, onOpenMenu }: Profil
               transition={{ delay: index * 0.1 }}
               className="bg-white rounded-2xl p-4 shadow-lg text-center"
             >
-              <div className={`bg-gradient-to-br ${stat.color} w-10 h-10 rounded-xl flex items-center justify-center mx-auto mb-2`}>
-                <stat.icon className="w-5 h-5 text-white" />
-              </div>
+              <AppIcon icon={stat.icon} tone="solid" size="sm" className="mx-auto mb-2" />
               <div className="text-2xl text-gray-800 mb-1">{stat.value}</div>
               <div className="text-xs text-gray-600 leading-tight">{stat.label}</div>
             </motion.div>
@@ -140,7 +139,7 @@ export function ProfilePage({ language, onBack, onNavigate, onOpenMenu }: Profil
                 <div className="flex-1 p-4">
                   <h3 className="text-gray-800 mb-1">{trip.destination}</h3>
                   <div className="flex items-center gap-2 mb-2">
-                    <Calendar className="w-4 h-4 text-gray-400" />
+                    <Route className="w-4 h-4 text-gray-400" />
                     <span className="text-sm text-gray-600">{trip.dates}</span>
                   </div>
                   <span className={`text-xs px-2 py-1 rounded-full ${
@@ -203,13 +202,11 @@ export function ProfilePage({ language, onBack, onNavigate, onOpenMenu }: Profil
               onClick={() => onNavigate(item.page)}
               className="w-full flex items-center gap-4 p-4 hover:bg-gray-50 transition-colors border-b border-gray-100 last:border-b-0"
             >
-              <div className="bg-gray-100 p-2 rounded-lg">
-                <item.icon className="w-5 h-5 text-gray-600" />
-              </div>
+              <AppIcon icon={item.icon} size="sm" />
               <span className="flex-1 text-left text-gray-800">
                 {language === 'fr' ? item.labelFr : language === 'en' ? item.labelEn : item.labelAr}
               </span>
-              <span className="text-gray-400">›</span>
+              <ChevronRight className="h-4 w-4 text-gray-300" />
             </motion.button>
           ))}
         </div>

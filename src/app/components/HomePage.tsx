@@ -1,5 +1,6 @@
 import { motion } from 'motion/react';
-import { Map, Compass, MapPin, Users, BookOpen, Plus, Settings, Menu, ChevronDown, Star, BadgeCheck } from 'lucide-react';
+import { Compass, LocateFixed, NotebookPen, Flag, Plane, Route, MapPin, Settings, Menu, ChevronDown, Star, BadgeCheck } from 'lucide-react';
+import { AppIcon } from './AppIcon';
 import { BottomNav } from './BottomNav';
 import { BrandLogo } from './BrandLogo';
 import { ThemesBanner, RegionsBanner } from './HomeBanners';
@@ -72,31 +73,31 @@ const carouselImages = [
 
 const services = [
   {
-    icon: Map,
-    labelFr: 'Explorer les destinations',
+    icon: Compass,
+    labelFr: 'Explorer',
     labelEn: 'Explore destinations',
     labelAr: 'استكشف الوجهات',
     page: 'explore',
     gradient: 'from-[#FF8C00] to-[#FF8C00]',
   },
   {
-    icon: Compass,
-    labelFr: 'Trouver autour de moi',
+    icon: LocateFixed,
+    labelFr: 'Autour de moi',
     labelEn: 'Find around me',
     labelAr: 'ابحث حولي',
     page: 'around-me',
     gradient: 'from-[#FF8C00] to-[#FF8C00]',
   },
   {
-    icon: MapPin,
-    labelFr: 'Trouver un travel planner',
+    icon: NotebookPen,
+    labelFr: 'Travel planner',
     labelEn: 'Find a travel planner',
     labelAr: 'ابحث عن مخطط رحلات',
     page: 'planners',
     gradient: 'from-[#FF8C00] to-[#FF8C00]',
   },
   {
-    icon: BookOpen,
+    icon: Flag,
     labelFr: 'Trouver un guide',
     labelEn: 'Find a guide',
     labelAr: 'ابحث عن دليل',
@@ -104,7 +105,7 @@ const services = [
     gradient: 'from-[#FF8C00] to-[#FF8C00]',
   },
   {
-    icon: Users,
+    icon: Plane,
     labelFr: 'Agence de voyage',
     labelEn: 'Travel agency',
     labelAr: 'وكالة سفر',
@@ -112,11 +113,11 @@ const services = [
     gradient: 'from-[#FF8C00] to-[#FF8C00]',
   },
   {
-    icon: Plus,
+    icon: Route,
     labelFr: 'Créer mon itinéraire',
     labelEn: 'Create my itinerary',
     labelAr: 'إنشاء مسار رحلتي',
-    page: 'itineraries',
+    page: 'create-itinerary',
     gradient: 'from-[#FF8C00] to-[#FF8C00]',
   },
 ];
@@ -302,47 +303,22 @@ export function HomePage({ language, onNavigate, onOpenMenu, onLanguageChange }:
           transition={{ delay: 0.1 }}
         >
           <h2 className="text-2xl text-gray-800 mb-4">{t.services}</h2>
-          <div className="flex flex-col gap-3">
-            {/* First row - 3 buttons */}
-            <div className="grid grid-cols-3 gap-3">
-              {services.slice(0, 3).map((service, index) => (
-                <motion.button
-                  key={index}
-                  initial={{ opacity: 0, scale: 0.9 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={{ delay: 0.15 + index * 0.05 }}
-                  onClick={() => onNavigate(service.page)}
-                  className="bg-white rounded-xl p-3 shadow-md hover:shadow-lg transition-all active:scale-95"
-                >
-                  <div className={`bg-gradient-to-br ${service.gradient} w-10 h-10 rounded-lg flex items-center justify-center mx-auto mb-2`}>
-                    <service.icon className="w-5 h-5 text-white" />
-                  </div>
-                  <p className="text-xs text-gray-800 text-center leading-tight">
-                    {language === 'fr' ? service.labelFr : language === 'en' ? service.labelEn : service.labelAr}
-                  </p>
-                </motion.button>
-              ))}
-            </div>
-            {/* Second row - 3 buttons */}
-            <div className="grid grid-cols-3 gap-3">
-              {services.slice(3, 6).map((service, index) => (
-                <motion.button
-                  key={index + 3}
-                  initial={{ opacity: 0, scale: 0.9 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={{ delay: 0.3 + index * 0.05 }}
-                  onClick={() => onNavigate(service.page)}
-                  className="bg-white rounded-xl p-3 shadow-md hover:shadow-lg transition-all active:scale-95"
-                >
-                  <div className={`bg-gradient-to-br ${service.gradient} w-10 h-10 rounded-lg flex items-center justify-center mx-auto mb-2`}>
-                    <service.icon className="w-5 h-5 text-white" />
-                  </div>
-                  <p className="text-xs text-gray-800 text-center leading-tight">
-                    {language === 'fr' ? service.labelFr : language === 'en' ? service.labelEn : service.labelAr}
-                  </p>
-                </motion.button>
-              ))}
-            </div>
+          <div className="grid grid-cols-3 gap-2.5">
+            {services.map((service, index) => (
+              <motion.button
+                key={service.page}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.15 + index * 0.04, ease: [0.16, 1, 0.3, 1] }}
+                onClick={() => onNavigate(service.page)}
+                className="group flex flex-col items-center gap-2 rounded-[22px] bg-white px-2 pb-3 pt-4 shadow-[0_1px_2px_rgba(120,50,0,0.06),0_10px_24px_-16px_rgba(120,50,0,0.35)] ring-1 ring-orange-100/80 transition-transform active:scale-95"
+              >
+                <AppIcon icon={service.icon} tone="solid" className="transition-transform duration-300 group-hover:-translate-y-0.5" />
+                <span className="text-[12px] font-medium leading-tight text-gray-800 text-center">
+                  {language === 'fr' ? service.labelFr : language === 'en' ? service.labelEn : service.labelAr}
+                </span>
+              </motion.button>
+            ))}
           </div>
         </motion.section>
 

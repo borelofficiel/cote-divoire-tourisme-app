@@ -1,6 +1,7 @@
 import { motion, AnimatePresence } from 'motion/react';
 import { useDarkMode } from '../lib/theme';
-import { ArrowLeft, Menu, ChevronDown, Check, Globe, Bell, Moon, Volume2, Shield, Smartphone } from 'lucide-react';
+import { ArrowLeft, Menu, ChevronDown, ChevronRight, Check, Globe, Bell, Moon, Volume2, Shield, Smartphone } from 'lucide-react';
+import { AppIcon } from './AppIcon';
 import { BottomNav } from './BottomNav';
 import { useState } from 'react';
 
@@ -144,9 +145,7 @@ export function SettingsPage({ language, onBack, onNavigate, onOpenMenu, onLangu
                     {isLanguageItem ? (
                       <div className="p-4">
                         <div className="flex items-center gap-3 mb-3">
-                          <div className="bg-orange-100 p-2 rounded-lg">
-                            <item.icon className="w-5 h-5 text-orange-600" />
-                          </div>
+                          <AppIcon icon={item.icon} size="sm" />
                           <span className="flex-1 text-gray-800 font-medium">
                             {getLabel(item)}
                           </span>
@@ -207,16 +206,14 @@ export function SettingsPage({ language, onBack, onNavigate, onOpenMenu, onLangu
                         onClick={toggleHandler}
                         className="w-full flex items-center gap-3 p-4 hover:bg-gray-50 transition-colors"
                       >
-                        <div className="bg-gray-100 p-2 rounded-lg">
-                          <item.icon className="w-5 h-5 text-gray-600" />
-                        </div>
+                        <AppIcon icon={item.icon} size="sm" />
                         <span className="flex-1 text-left text-gray-800">
                           {getLabel(item)}
                         </span>
                         {/* Toggle Switch */}
                         <div
                           className={`w-12 h-6 rounded-full transition-colors ${
-                            toggleValue ? 'bg-orange-500' : 'bg-gray-300'
+                            toggleValue ? 'bg-[#FF8C00]' : 'bg-gray-300'
                           }`}
                         >
                           <motion.div
@@ -228,13 +225,11 @@ export function SettingsPage({ language, onBack, onNavigate, onOpenMenu, onLangu
                       </button>
                     ) : isLinkItem ? (
                       <button onClick={() => onNavigate((item as any).page)} className="w-full flex items-center gap-3 p-4 hover:bg-gray-50 transition-colors">
-                        <div className="bg-gray-100 p-2 rounded-lg">
-                          <item.icon className="w-5 h-5 text-gray-600" />
-                        </div>
+                        <AppIcon icon={item.icon} size="sm" />
                         <span className="flex-1 text-left text-gray-800">
                           {getLabel(item)}
                         </span>
-                        <span className="text-gray-400">›</span>
+                        <ChevronRight className="h-4 w-4 text-gray-300" />
                       </button>
                     ) : null}
                   </div>

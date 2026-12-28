@@ -102,6 +102,8 @@ const make = (rows: Row[]): CatalogItem[] =>
     id: `c${++seq}`,
     category: subToCategory(r.subCategory),
     address: r.address ?? r.city,
+    // Les festivals et événements sont gratuits : on les découvre, on ne les paie pas
+    ...(subToCategory(r.subCategory) === 'Festivals & événements' ? { price: 0, unit: undefined } : {}),
   }));
 
 // ---------------------------------------------------------------------------

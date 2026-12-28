@@ -1,5 +1,6 @@
 import { motion, AnimatePresence } from 'motion/react';
-import { X, Map, Compass, Calendar, PartyPopper, Flame, Phone, Wrench, Heart, Settings, HelpCircle, Shield, FileText, Camera, MapPinned, LocateFixed } from 'lucide-react';
+import { X, Map, Compass, Route, PartyPopper, UtensilsCrossed, CalendarCheck, Wrench, Heart, Settings, HelpCircle, Shield, FileText, Camera, MapPinned, LocateFixed, Flag, NotebookPen, Plane, ChevronRight } from 'lucide-react';
+import { AppIcon } from './AppIcon';
 import { BrandLogo } from './BrandLogo';
 
 interface BurgerMenuProps {
@@ -17,15 +18,18 @@ const menuSections = [
       { icon: MapPinned, labelFr: 'Les 33 régions', labelEn: 'The 33 regions', labelDe: 'Regionen', labelEs: 'Regiones', page: 'regions' },
       { icon: LocateFixed, labelFr: 'Carte interactive', labelEn: 'Interactive map', labelDe: 'Karte', labelEs: 'Mapa', page: 'around-me' },
       { icon: PartyPopper, labelFr: 'Festivals & événements', labelEn: 'Festivals & events', labelDe: 'Festivals', labelEs: 'Festivales', page: 'events' },
-      { icon: Flame, labelFr: 'Maquis référencés', labelEn: 'Listed maquis', labelDe: 'Maquis', labelEs: 'Maquis', page: 'maquis' },
+      { icon: UtensilsCrossed, labelFr: 'Maquis référencés', labelEn: 'Listed maquis', labelDe: 'Maquis', labelEs: 'Maquis', page: 'maquis' },
       { icon: Compass, labelFr: 'Expériences', labelEn: 'Experiences', labelDe: 'Erfahrungen', labelEs: 'Experiencias', page: 'experiences' },
-      { icon: Calendar, labelFr: 'Itinéraires', labelEn: 'Itineraries', labelDe: 'Routen', labelEs: 'Itinerarios', page: 'itineraries' },
+      { icon: Route, labelFr: 'Itinéraires', labelEn: 'Itineraries', labelDe: 'Routen', labelEs: 'Itinerarios', page: 'itineraries' },
     ],
   },
   {
     title: { fr: 'Services', en: 'Services', de: 'Dienstleistungen', es: 'Servicios' },
     items: [
-      { icon: Phone, labelFr: 'Réservation', labelEn: 'Booking', labelDe: 'Buchung', labelEs: 'Reserva', page: 'booking' },
+      { icon: Flag, labelFr: 'Trouver un guide', labelEn: 'Find a guide', labelDe: 'Reiseführer', labelEs: 'Guías', page: 'guides' },
+      { icon: NotebookPen, labelFr: 'Travel planners', labelEn: 'Travel planners', labelDe: 'Reiseplaner', labelEs: 'Planificadores', page: 'planners' },
+      { icon: Plane, labelFr: 'Agences de voyage', labelEn: 'Travel agencies', labelDe: 'Reisebüros', labelEs: 'Agencias', page: 'agencies' },
+      { icon: CalendarCheck, labelFr: 'Réservation', labelEn: 'Booking', labelDe: 'Buchung', labelEs: 'Reserva', page: 'booking' },
       { icon: Wrench, labelFr: 'Outils pratiques', labelEn: 'Tools', labelDe: 'Werkzeuge', labelEs: 'Herramientas', page: 'tools' },
       { icon: Heart, labelFr: 'Mes favoris', labelEn: 'Favorites', labelDe: 'Favoriten', labelEs: 'Favoritos', page: 'profile' },
     ],
@@ -106,14 +110,13 @@ export function BurgerMenu({ isOpen, onClose, onNavigate, language }: BurgerMenu
                         animate={{ opacity: 1, x: 0 }}
                         transition={{ delay: sectionIndex * 0.1 + itemIndex * 0.05 }}
                         onClick={() => handleNavigate(item.page)}
-                        className="w-full flex items-center gap-4 p-3 rounded-xl hover:bg-gray-50 transition-colors text-left group"
+                        className="w-full flex items-center gap-3.5 px-2 py-2 rounded-2xl hover:bg-gray-50 transition-colors text-left group"
                       >
-                        <div className="bg-orange-50 p-2 rounded-lg group-hover:bg-orange-100 transition-colors">
-                          <item.icon className="w-5 h-5 text-[#FF8C00]" />
-                        </div>
-                        <span className="text-gray-800 group-hover:text-[#FF8C00] transition-colors">
+                        <AppIcon icon={item.icon} size="sm" />
+                        <span className="flex-1 text-[15px] text-gray-800 group-hover:text-[#FF8C00] transition-colors">
                           {language === 'fr' ? item.labelFr : language === 'en' ? item.labelEn : language === 'de' ? item.labelDe : item.labelEs}
                         </span>
+                        <ChevronRight className="h-4 w-4 text-gray-300 transition-transform group-hover:translate-x-0.5" />
                       </motion.button>
                     ))}
                   </div>

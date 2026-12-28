@@ -1,5 +1,5 @@
 import { motion } from 'motion/react';
-import { Check, Download, Share2, MapPin, Calendar, Users, CreditCard, Home } from 'lucide-react';
+import { Check, Download, Share2, MapPin, Calendar, Users, CreditCard, Home, Mail } from 'lucide-react';
 import { BRAND_NAME } from './BrandLogo';
 
 interface BookingSuccessPageProps {
@@ -179,7 +179,7 @@ export function BookingSuccessPage({ language, onNavigate, bookingData }: Bookin
         className="bg-gradient-to-r from-blue-50 to-blue-100 border border-blue-200 rounded-2xl p-4 mb-6"
       >
         <p className="text-sm text-blue-800 text-center">
-          ✉️ {language === 'fr' 
+          <Mail className="mr-1 inline h-4 w-4 -translate-y-px" /> {language === 'fr' 
             ? `Un email de confirmation a été envoyé à ${bookingDetails.email}`
             : `A confirmation email has been sent to ${bookingDetails.email}`}
         </p>
