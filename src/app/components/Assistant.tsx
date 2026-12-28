@@ -1,6 +1,6 @@
 import { FormEvent, useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { MessageCircle, X, Send, Sparkles, MapPin, ArrowUpRight } from 'lucide-react';
+import { MessageCircle, X, Send, MapPin, ArrowUpRight } from 'lucide-react';
 import { openCatalogItem } from './CatalogCard';
 import { ImageWithFallback } from './figma/ImageWithFallback';
 import {
@@ -203,7 +203,7 @@ export function Assistant({ onNavigate }: { onNavigate: Nav }) {
               onClick={() => setOpen(true)}
               aria-label="Ouvrir l’assistant"
               title="Assistant"
-              className="pointer-events-auto grid size-14 place-items-center rounded-full bg-[#FF8C00] text-white shadow-[0_12px_28px_-8px_rgba(194,94,0,0.75)] ring-4 ring-white/70 transition-transform hover:scale-105 active:scale-95"
+              className="pointer-events-auto grid size-14 place-items-center rounded-full bg-[#FF8C00] text-white shadow-sm ring-4 ring-white/70 transition-transform hover:scale-105 active:scale-95"
             >
               <MessageCircle className="h-6 w-6" />
             </motion.button>
@@ -225,7 +225,7 @@ export function Assistant({ onNavigate }: { onNavigate: Nav }) {
               aria-label="Assistant Côte d’Ivoire Tourisme"
             >
               <div className="flex items-center gap-3 bg-[#FF8C00] px-4 py-3 text-white">
-                <span className="grid size-10 place-items-center rounded-full bg-white/20"><Sparkles className="h-5 w-5" /></span>
+                <span className="grid size-10 place-items-center rounded-full bg-white/20"><MessageCircle className="h-5 w-5" /></span>
                 <div className="min-w-0 flex-1">
                   <p className="leading-tight">Assistant Côte d’Ivoire Tourisme</p>
                   <p className="text-xs text-white/85">S’orienter, trouver, se renseigner</p>

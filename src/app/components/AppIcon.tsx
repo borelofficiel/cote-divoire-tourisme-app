@@ -19,7 +19,7 @@ export function AppIcon({ icon: Icon, tone = 'soft', size = 'md', className = ''
   const s = SIZES[size];
   const look =
     tone === 'solid'
-      ? 'bg-gradient-to-br from-[#FFA53A] via-[#FF8C00] to-[#E86A00] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_8px_18px_-10px_rgba(232,106,0,0.9)]'
+      ? 'bg-[#FF8C00] text-white'
       : tone === 'glass'
         ? 'bg-white/20 text-white ring-1 ring-white/30 backdrop-blur-md'
         : 'bg-orange-50 text-[#E87800] ring-1 ring-orange-100';

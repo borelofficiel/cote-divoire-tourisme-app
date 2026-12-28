@@ -85,12 +85,9 @@ export function BurgerMenu({ isOpen, onClose, onNavigate, language }: BurgerMenu
                 </button>
               </div>
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center text-[#FF8C00] text-lg">
-                  JD
-                </div>
                 <div>
-                  <p className="text-sm opacity-90">Bienvenue,</p>
-                  <p className="text-lg">John Doe</p>
+                  <p className="text-lg">Akwaba</p>
+                  <p className="text-sm opacity-90">Vous naviguez en invité</p>
                 </div>
               </div>
             </div>
@@ -116,7 +113,7 @@ export function BurgerMenu({ isOpen, onClose, onNavigate, language }: BurgerMenu
                         <span className="flex-1 text-[15px] text-gray-800 group-hover:text-[#FF8C00] transition-colors">
                           {language === 'fr' ? item.labelFr : language === 'en' ? item.labelEn : language === 'de' ? item.labelDe : item.labelEs}
                         </span>
-                        <ChevronRight className="h-4 w-4 text-gray-300 transition-transform group-hover:translate-x-0.5" />
+                        <ChevronRight className="h-4 w-4 text-gray-300 transition-transform" />
                       </motion.button>
                     ))}
                   </div>
@@ -128,7 +125,6 @@ export function BurgerMenu({ isOpen, onClose, onNavigate, language }: BurgerMenu
             <div className="px-6 py-4 border-t border-gray-200">
               <div className="text-center text-sm text-gray-500">
                 <BrandLogo className="mx-auto w-32" variant="color" />
-                <p className="text-xs mt-1">Version 1.0.0</p>
               </div>
             </div>
           </motion.div>

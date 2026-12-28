@@ -44,7 +44,7 @@ function MaquisCard({ item, index, onOpen }: { item: CatalogItem; index: number;
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: Math.min(index, 6) * 0.05, duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-      className="group cursor-pointer transition-transform duration-300 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF8C00] overflow-hidden rounded-3xl bg-white shadow-[0_10px_30px_-14px_rgba(120,50,0,0.35)] ring-1 ring-orange-100"
+      className="group cursor-pointer transition-transform duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF8C00] overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-orange-100"
     >
       <div className="relative h-44 overflow-hidden">
         <ImageWithFallback src={item.image} alt={item.name} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
@@ -99,7 +99,7 @@ export function MaquisPage({ language, onBack, onNavigate, onOpenMenu }: MaquisP
       {/* Hero */}
       <div className="relative overflow-hidden bg-[#FF8C00] text-white">
         <ImageWithFallback src={photo('grillNight', 960)} alt="Grillade dans un maquis à Yamoussoukro" className="absolute inset-0 h-full w-full object-cover opacity-50" />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#FF8C00]/60 via-[#FF8C00]/50 to-[#FF8C00]" />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-black/25 to-black/70" />
         <div className="relative px-6 pb-6 pt-6">
           <div className="flex items-center justify-between">
             <button onClick={onBack} aria-label="Retour" className="rounded-full bg-white/20 p-2 backdrop-blur-sm hover:bg-white/30"><ArrowLeft className="h-5 w-5" /></button>

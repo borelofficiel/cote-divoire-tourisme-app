@@ -32,10 +32,7 @@ export function CatalogCard({ item, index = 0, showCity = true, onOpen }: Catalo
       type="button"
       onClick={() => onOpen(item)}
       aria-label={`${item.name}, ${item.subCategory} à ${item.city}. ${formatPrice(item)}. ${action}`}
-      initial={{ opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: Math.min(index, 8) * 0.04, duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-      className="group flex w-full gap-3 rounded-[22px] bg-white p-2 text-left shadow-[0_1px_2px_rgba(120,50,0,0.06),0_10px_28px_-16px_rgba(120,50,0,0.35)] ring-1 ring-orange-100/80 transition-[transform,box-shadow] duration-300 hover:-translate-y-0.5 hover:shadow-[0_2px_4px_rgba(120,50,0,0.06),0_18px_36px_-18px_rgba(120,50,0,0.45)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF8C00] active:scale-[0.99]"
+      className="group flex w-full gap-3 rounded-2xl bg-white p-2 text-left shadow-sm ring-1 ring-orange-100/80 transition-transform duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF8C00] active:scale-[0.99]"
     >
       {/* Visuel */}
       <div className="relative w-[7.5rem] shrink-0 self-stretch overflow-hidden rounded-2xl sm:w-36">
@@ -85,7 +82,7 @@ export function CatalogCard({ item, index = 0, showCity = true, onOpen }: Catalo
           </span>
           <span className="inline-flex shrink-0 items-center gap-1.5 text-sm font-medium text-[#E07000]">
             {action}
-            <span className="grid size-8 place-items-center rounded-full bg-[#FF8C00] text-white shadow-[0_6px_14px_-6px_rgba(255,140,0,0.9)] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+            <span className="grid size-8 place-items-center rounded-full bg-[#FF8C00] text-white  transition-transform duration-300">
               <ArrowUpRight className="h-4 w-4" />
             </span>
           </span>

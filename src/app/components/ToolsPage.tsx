@@ -141,7 +141,7 @@ export function ToolsPage({ language, onBack, onNavigate, onOpenMenu }: ToolsPag
   return (
     <div className="min-h-screen bg-gray-50 pb-20">
       {/* Header */}
-      <div className="bg-gradient-to-r from-orange-600 to-red-600 text-white px-6 py-6">
+      <div className="bg-[#FF8C00] text-white px-6 py-6">
         <div className="flex items-center gap-4">
           <button
             onClick={() => selectedTool ? setSelectedTool(null) : onBack()}
@@ -185,7 +185,7 @@ export function ToolsPage({ language, onBack, onNavigate, onOpenMenu }: ToolsPag
             </div>
 
             {/* Quick Info */}
-            <div className="mt-6 bg-gradient-to-r from-orange-500 to-red-500 rounded-2xl p-6 text-white">
+            <div className="mt-6 bg-[#FF8C00] rounded-2xl p-6 text-white">
               <h3 className="text-lg mb-2">ℹ️ Bon à savoir</h3>
               <ul className="space-y-2 text-sm">
                 <li>• Langue officielle: Français</li>
@@ -238,7 +238,7 @@ export function ToolsPage({ language, onBack, onNavigate, onOpenMenu }: ToolsPag
               </button>
             </div>
 
-            <div className="bg-gradient-to-r from-orange-500 to-red-500 rounded-2xl p-6 text-white text-center">
+            <div className="bg-[#FF8C00] rounded-2xl p-6 text-white text-center">
               <div className="text-sm mb-2">Équivaut à</div>
               <div className="text-4xl mb-2">
                 {currency === 'EUR' ? '€' : '$'} {convertCurrency(amount)}
@@ -255,7 +255,7 @@ export function ToolsPage({ language, onBack, onNavigate, onOpenMenu }: ToolsPag
           >
             <h2 className="text-xl text-gray-800 mb-6">Météo - {weatherData.city}</h2>
             
-            <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-2xl p-6 text-white mb-4">
+            <div className="bg-blue-600 rounded-2xl p-6 text-white mb-4">
               <div className="flex items-center justify-between mb-4">
                 <div>
                   <div className="text-5xl mb-2">{weatherData.temp}</div>
@@ -322,7 +322,7 @@ export function ToolsPage({ language, onBack, onNavigate, onOpenMenu }: ToolsPag
           >
             <h2 className="text-xl text-gray-800 mb-6">Checklist de voyage</h2>
             
-            <div className="mb-4 bg-gradient-to-r from-orange-500 to-red-500 rounded-2xl p-4 text-white">
+            <div className="mb-4 bg-[#FF8C00] rounded-2xl p-4 text-white">
               <div className="flex items-center justify-between">
                 <span>Progression</span>
                 <span className="text-xl">

@@ -133,7 +133,7 @@ Statut: PAYÉ ✓
 
 ═════════════════════════════════════════
     Merci d'avoir choisi ${BRAND_NAME}
-      Profitez de votre expérience ! 🇨🇮
+      Profitez de votre expérience !
 ═════════════════════════════════════════
 `;
 
@@ -156,7 +156,7 @@ Statut: PAYÉ ✓
         >
           <div className="bg-white rounded-2xl shadow-lg overflow-hidden">
             {/* Success Header */}
-            <div className="bg-gradient-to-r from-green-500 to-green-600 text-white p-8 text-center">
+            <div className="bg-green-600 text-white p-8 text-center">
               <motion.div
                 initial={{ scale: 0 }}
                 animate={{ scale: 1 }}
@@ -243,7 +243,7 @@ Statut: PAYÉ ✓
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
-      <div className="bg-gradient-to-r from-orange-600 via-red-600 to-orange-600 text-white px-6 py-6">
+      <div className="bg-[#FF8C00] text-white px-6 py-6">
         <div className="flex items-center justify-between">
           <button
             onClick={step === 'payment' ? () => setStep('details') : onBack}
@@ -311,9 +311,9 @@ Statut: PAYÉ ✓
           </div>
 
           {free ? (
-            <div className="rounded-[24px] bg-white p-5 shadow-md ring-1 ring-orange-100/80">
+            <div className="rounded-2xl bg-white p-5 shadow-md ring-1 ring-orange-100/80">
               <div className="flex items-start gap-3">
-                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-[15px] bg-gradient-to-br from-[#FFA53A] via-[#FF8C00] to-[#E86A00] text-white">
+                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-[15px] bg-[#FF8C00] text-white">
                   <PartyPopper className="h-[22px] w-[22px]" />
                 </span>
                 <div>
@@ -333,7 +333,7 @@ Statut: PAYÉ ✓
               <div className="mt-4 grid gap-2">
                 <button
                   onClick={() => onNavigate('create-itinerary')}
-                  className="flex h-12 items-center justify-center gap-2 rounded-2xl bg-[#FF8C00] font-medium text-white shadow-[0_10px_24px_-12px_rgba(255,140,0,0.9)] active:scale-[0.98]"
+                  className="flex h-12 items-center justify-center gap-2 rounded-2xl bg-[#FF8C00] font-medium text-white  active:scale-[0.98]"
                 >
                   <Route className="h-5 w-5" /> Ajouter à mon itinéraire
                 </button>
@@ -491,7 +491,7 @@ Statut: PAYÉ ✓
           {/* Continue Button */}
           <button
             onClick={handleContinueToPayment}
-            className="w-full bg-gradient-to-r from-orange-600 to-red-600 text-white py-4 rounded-xl text-lg hover:shadow-xl transition-all active:scale-95"
+            className="w-full bg-[#FF8C00] text-white py-4 rounded-xl text-lg hover:shadow-xl transition-all active:scale-95"
           >
             {language === 'fr' ? 'Continuer vers le paiement' : 'Continue to payment'}
           </button>
@@ -517,7 +517,7 @@ Statut: PAYÉ ✓
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 bg-gradient-to-r from-orange-600 to-red-600 rounded-xl flex items-center justify-center">
+                  <div className="w-12 h-12 bg-[#FF8C00] rounded-xl flex items-center justify-center">
                     <CreditCard className="w-6 h-6 text-white" />
                   </div>
                   <div className="text-left">
@@ -599,7 +599,7 @@ Statut: PAYÉ ✓
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="bg-gradient-to-r from-orange-50 to-red-50 rounded-2xl p-6 border border-orange-200"
+              className="bg-orange-50 rounded-2xl p-6 border border-orange-200"
             >
               <div className="flex items-start gap-3">
                 <Info className="w-5 h-5 text-orange-600 mt-0.5 flex-shrink-0" />
@@ -671,7 +671,7 @@ Statut: PAYÉ ✓
             className={`w-full py-4 rounded-xl text-lg text-white transition-all ${
               processing
                 ? 'bg-gray-400 cursor-not-allowed'
-                : 'bg-gradient-to-r from-orange-600 to-red-600 hover:shadow-xl active:scale-95'
+                : 'bg-[#FF8C00] hover:shadow-xl active:scale-95'
             }`}
           >
             {processing ? (

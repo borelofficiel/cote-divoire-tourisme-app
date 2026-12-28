@@ -49,7 +49,7 @@ export function BottomNav({ active, onNavigate, language }: BottomNavProps) {
   return (
     <nav
       aria-label="Navigation principale"
-      className="fixed inset-x-0 bottom-0 z-50 mx-auto max-w-lg border-t border-orange-100/80 bg-white/90 px-3 pt-2 backdrop-blur-xl shadow-[0_-8px_24px_-18px_rgba(120,50,0,0.45)]"
+      className="fixed inset-x-0 bottom-0 z-50 mx-auto max-w-lg border-t border-orange-100/80 bg-white/90 px-3 pt-2 backdrop-blur-xl shadow-sm"
       style={{ paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom))' }}
     >
       <div className="flex items-center justify-around">

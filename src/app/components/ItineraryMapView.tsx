@@ -98,7 +98,7 @@ export function ItineraryMapView({ language, itinerary, onBack }: ItineraryMapVi
   return (
     <div className="min-h-screen bg-gray-50 pb-20">
       {/* Header */}
-      <div className="bg-gradient-to-r from-[#FF8C00] to-orange-600 text-white px-6 pt-6 pb-6">
+      <div className="bg-[#FF8C00] text-white px-6 pt-6 pb-6">
         <div className="flex items-center gap-3 mb-4">
           <button
             onClick={onBack}
@@ -170,7 +170,7 @@ export function ItineraryMapView({ language, itinerary, onBack }: ItineraryMapVi
           transition={{ delay: 0.2 }}
           className="bg-white rounded-2xl shadow-md overflow-hidden"
         >
-          <div className="bg-gradient-to-r from-blue-500 to-blue-600 text-white px-5 py-3">
+          <div className="bg-blue-600 text-white px-5 py-3">
             <p className="font-semibold">{t.viewOnMap}</p>
           </div>
           

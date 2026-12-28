@@ -141,9 +141,9 @@ export function PaymentSuccessPage({
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-50 via-white to-green-50 pb-20">
+    <div className="min-h-screen bg-green-50 pb-20">
       {/* Success Animation */}
-      <div className="bg-gradient-to-r from-green-500 to-green-600 text-white px-6 pt-12 pb-20">
+      <div className="bg-green-600 text-white px-6 pt-12 pb-20">
         <motion.div
           initial={{ scale: 0, rotate: -180 }}
           animate={{ scale: 1, rotate: 0 }}
@@ -167,7 +167,7 @@ export function PaymentSuccessPage({
           className="bg-white rounded-2xl shadow-xl overflow-hidden"
         >
           {/* Invoice Header */}
-          <div className="bg-gradient-to-r from-[#FF8C00] to-orange-600 text-white px-6 py-4">
+          <div className="bg-[#FF8C00] text-white px-6 py-4">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm opacity-90">{t.invoice}</p>

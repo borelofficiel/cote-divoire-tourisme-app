@@ -11,9 +11,9 @@ interface ProfilePageProps {
 }
 
 const userStats = [
-  { label: 'Destinations visitées', value: '12', icon: MapPin, color: 'from-orange-500 to-orange-600' },
-  { label: 'Favoris', value: '24', icon: Heart, color: 'from-red-500 to-red-600' },
-  { label: 'Voyages planifiés', value: '3', icon: Route, color: 'from-orange-600 to-red-500' },
+  { label: 'Destinations visitées', value: '0', icon: MapPin, color: 'from-orange-500 to-orange-600' },
+  { label: 'Favoris', value: '0', icon: Heart, color: 'from-red-500 to-red-600' },
+  { label: 'Voyages planifiés', value: '0', icon: Route, color: 'from-orange-600 to-red-500' },
 ];
 
 const favorites = [
@@ -85,10 +85,10 @@ export function ProfilePage({ language, onBack, onNavigate, onOpenMenu }: Profil
             transition={{ type: "spring" }}
             className="w-24 h-24 bg-white rounded-full mx-auto mb-4 flex items-center justify-center text-4xl text-orange-600"
           >
-            JD
+            <span className="text-2xl">?</span>
           </motion.div>
-          <h1 className="text-2xl mb-1">John Doe</h1>
-          <p className="text-white/80 text-sm">john.doe@email.com</p>
+          <h1 className="text-2xl mb-1">Voyageur invité</h1>
+          <p className="text-white/80 text-sm">Connectez-vous pour retrouver vos favoris et réservations</p>
         </div>
       </div>
 

@@ -1,5 +1,5 @@
 import { motion, AnimatePresence } from 'motion/react';
-import { ArrowLeft, Plus, X, Calendar, Save, Trash2, Menu, UtensilsCrossed, Bed, Camera, Download, CreditCard, Flame, PartyPopper, Car, Search, Star, CalendarDays, ChevronLeft, ChevronRight, Check, Sparkles, Lock } from 'lucide-react';
+import { ArrowLeft, Plus, X, Calendar, Save, Trash2, Menu, UtensilsCrossed, Bed, Camera, Download, CreditCard, Flame, PartyPopper, Car, Search, Star, CalendarDays, ChevronLeft, ChevronRight, Check, Lock, Route } from 'lucide-react';
 import { ReactNode, useMemo, useState } from 'react';
 import { CATALOG, CITIES, CITY_NAMES, CatalogItem, MONTHS, formatPrice, matchesQuery } from '../data/catalog';
 import { BRAND_NAME } from './BrandLogo';
@@ -393,7 +393,7 @@ Généré le ${new Date().toLocaleDateString('fr-FR')}
   return (
     <div className="min-h-screen bg-[#FFF6EB] pb-32">
       {/* En-tête + étapes */}
-      <div className="sticky top-0 z-30 bg-[#FF8C00] px-5 pb-4 pt-4 text-white shadow-[0_10px_30px_-18px_rgba(120,50,0,0.8)]">
+      <div className="sticky top-0 z-30 bg-[#FF8C00] px-5 pb-4 pt-4 text-white shadow-sm">
         <div className="flex items-center justify-between gap-3">
           <button onClick={step === 'dates' ? onBack : () => setStep(step === 'summary' ? 'days' : 'dates')} aria-label="Retour" className="grid size-10 place-items-center rounded-full bg-white/20 hover:bg-white/30">
             <ArrowLeft className="h-5 w-5" />
@@ -423,7 +423,7 @@ Généré le ${new Date().toLocaleDateString('fr-FR')}
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }} className="space-y-4 px-5 py-5">
           <div className="relative h-44 overflow-hidden rounded-3xl text-white shadow-md">
             <img src={photo('dentMan', 960)} alt="" className="absolute inset-0 h-full w-full object-cover" />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#7A3300]/90 via-[#C25E00]/30 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent" />
             <div className="absolute inset-x-0 bottom-0 p-5">
               <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/85">Votre voyage, à votre rythme</p>
               <p className="mt-1 text-2xl leading-tight tracking-[-0.02em]">Composez votre Côte d’Ivoire, jour après jour</p>
@@ -483,7 +483,7 @@ Généré le ${new Date().toLocaleDateString('fr-FR')}
             <button
               onClick={initializeDays}
               disabled={!title.trim() || !datesValid}
-              className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#FF8C00] py-4 text-white shadow-[0_12px_24px_-12px_rgba(255,140,0,0.9)] transition-all active:scale-[0.98] disabled:bg-gray-300 disabled:shadow-none"
+              className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#FF8C00] py-4 text-white  transition-all active:scale-[0.98] disabled:bg-gray-300 disabled:shadow-none"
             >
               {language === 'fr' ? 'Planifier les jours' : 'Plan days'} <ChevronRight className="h-5 w-5" />
             </button>
@@ -564,7 +564,7 @@ Généré le ${new Date().toLocaleDateString('fr-FR')}
               </div>
               {currentDay.activities.length === 0 ? (
                 <div className="rounded-3xl border-2 border-dashed border-orange-200 px-6 py-8 text-center">
-                  <Sparkles className="mx-auto h-6 w-6 text-[#FF8C00]" />
+                  <Route className="mx-auto h-6 w-6 text-[#FF8C00]" />
                   <p className="mt-2 text-sm text-gray-700">Rien de prévu pour l’instant.</p>
                   <p className="mt-0.5 text-xs text-gray-500">{currentDay.city ? `Ajoutez une visite, un maquis ou un festival à ${currentDay.city}.` : 'Choisissez une ville, puis ajoutez une visite, un maquis…'}</p>
                 </div>
@@ -608,7 +608,7 @@ Généré le ${new Date().toLocaleDateString('fr-FR')}
                 </button>
               )}
               {currentDayIndex < days.length - 1 ? (
-                <button onClick={() => setCurrentDayIndex(currentDayIndex + 1)} className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-[#FF8C00] py-3.5 text-white shadow-[0_12px_24px_-12px_rgba(255,140,0,0.9)] active:scale-[0.98]">
+                <button onClick={() => setCurrentDayIndex(currentDayIndex + 1)} className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-[#FF8C00] py-3.5 text-white  active:scale-[0.98]">
                   Jour {currentDay.dayNumber + 1} <ChevronRight className="h-5 w-5" />
                 </button>
               ) : (
@@ -690,7 +690,7 @@ Généré le ${new Date().toLocaleDateString('fr-FR')}
             <button
               onClick={() => { setShowPaymentModal(true); setPaymentStep('method'); }}
               disabled={tripTotal === 0}
-              className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#FF8C00] py-4 text-white shadow-[0_12px_24px_-12px_rgba(255,140,0,0.9)] active:scale-[0.98] disabled:bg-gray-300 disabled:shadow-none"
+              className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#FF8C00] py-4 text-white  active:scale-[0.98] disabled:bg-gray-300 disabled:shadow-none"
             >
               <CreditCard className="h-5 w-5" />
               {tripTotal === 0 ? 'Rien à payer' : `Payer ${tripTotal.toLocaleString('fr-FR')} FCFA`}
@@ -825,7 +825,7 @@ Généré le ${new Date().toLocaleDateString('fr-FR')}
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header */}
-            <div className="bg-gradient-to-r from-[#FF8C00] to-orange-600 text-white px-6 py-6 sticky top-0 z-10">
+            <div className="bg-[#FF8C00] text-white px-6 py-6 sticky top-0 z-10">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-xl">{language === 'fr' ? 'Paiement de l\'itinéraire' : 'Itinerary payment'}</h2>
                 <button onClick={() => setShowPaymentModal(false)} className="p-2 hover:bg-white/20 rounded-full">
@@ -850,7 +850,7 @@ Généré le ${new Date().toLocaleDateString('fr-FR')}
                   setPaymentMethod('sublime');
                   setPaymentStep('details');
                 }}
-                className="w-full bg-gradient-to-r from-[#FF8C00] to-orange-600 text-white p-5 rounded-2xl hover:shadow-xl transition-all relative overflow-hidden"
+                className="w-full bg-[#FF8C00] text-white p-5 rounded-2xl hover:shadow-xl transition-all relative overflow-hidden"
               >
                 <div className="flex items-center gap-3 mb-2">
                   <div className="bg-white/20 p-3 rounded-xl">
@@ -916,7 +916,7 @@ Généré le ${new Date().toLocaleDateString('fr-FR')}
             onClick={(e) => e.stopPropagation()}
           >
             <div>
-              <div className="bg-gradient-to-r from-[#FF8C00] to-orange-600 text-white px-6 py-6 sticky top-0 z-10">
+              <div className="bg-[#FF8C00] text-white px-6 py-6 sticky top-0 z-10">
                 <button 
                   onClick={() => setPaymentStep('method')}
                   className="mb-3 p-2 hover:bg-white/20 rounded-full inline-flex"
@@ -932,7 +932,7 @@ Généré le ${new Date().toLocaleDateString('fr-FR')}
                 <div className="text-sm opacity-90">{language === 'fr' ? 'Montant à payer' : 'Amount to pay'}</div>
                 {paymentMethod === 'sublime' && (
                   <div className="text-sm opacity-90 mt-1">
-                    <Sparkles className="mr-1 inline h-3.5 w-3.5 -translate-y-px" /> {language === 'fr' ? 'Économie de' : 'Savings of'} {(calculateTotalPrice() * 0.3).toLocaleString()} FCFA
+                    {language === 'fr' ? 'Économie de' : 'Savings of'} {(calculateTotalPrice() * 0.3).toLocaleString()} FCFA
                   </div>
                 )}
               </div>
@@ -1089,7 +1089,7 @@ Généré le ${new Date().toLocaleDateString('fr-FR')}
                     }
                     className={`w-full py-4 rounded-xl font-semibold transition-all disabled:bg-gray-300 disabled:cursor-not-allowed ${
                       paymentMethod === 'sublime'
-                        ? 'bg-gradient-to-r from-[#FF8C00] to-orange-600 text-white hover:shadow-xl'
+                        ? 'bg-[#FF8C00] text-white hover:shadow-xl'
                         : 'bg-gray-800 text-white hover:bg-gray-700'
                     }`}
                   >

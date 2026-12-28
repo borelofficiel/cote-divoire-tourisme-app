@@ -42,7 +42,7 @@ export function BookingSuccessPage({ language, onNavigate, bookingData }: Bookin
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-orange-50 via-white to-red-50 px-6 py-12">
+    <div className="min-h-screen bg-orange-50 px-6 py-12">
       {/* Success Animation */}
       <motion.div
         initial={{ scale: 0 }}
@@ -50,7 +50,7 @@ export function BookingSuccessPage({ language, onNavigate, bookingData }: Bookin
         transition={{ type: 'spring', duration: 0.6 }}
         className="mb-8"
       >
-        <div className="w-24 h-24 bg-gradient-to-r from-green-500 to-green-600 rounded-full flex items-center justify-center mx-auto shadow-xl">
+        <div className="w-24 h-24 bg-green-600 rounded-full flex items-center justify-center mx-auto shadow-xl">
           <Check className="w-14 h-14 text-white" />
         </div>
       </motion.div>
@@ -80,7 +80,7 @@ export function BookingSuccessPage({ language, onNavigate, bookingData }: Bookin
         className="bg-white rounded-3xl shadow-xl overflow-hidden mb-6"
       >
         {/* Header with gradient */}
-        <div className="bg-gradient-to-r from-orange-600 to-red-600 p-6 text-white">
+        <div className="bg-[#FF8C00] p-6 text-white">
           <p className="text-sm text-white/80 mb-1">
             {language === 'fr' ? 'Référence' : 'Reference'}
           </p>
@@ -161,7 +161,7 @@ export function BookingSuccessPage({ language, onNavigate, bookingData }: Bookin
         </div>
 
         {/* Contact Info */}
-        <div className="p-6 border-t border-gray-100 bg-gradient-to-br from-orange-50 to-red-50">
+        <div className="p-6 border-t border-gray-100 bg-orange-50">
           <p className="text-xs text-gray-500 mb-2">
             {language === 'fr' ? 'Informations de contact' : 'Contact information'}
           </p>
@@ -176,7 +176,7 @@ export function BookingSuccessPage({ language, onNavigate, bookingData }: Bookin
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 0.6 }}
-        className="bg-gradient-to-r from-blue-50 to-blue-100 border border-blue-200 rounded-2xl p-4 mb-6"
+        className="bg-blue-50 border border-blue-200 rounded-2xl p-4 mb-6"
       >
         <p className="text-sm text-blue-800 text-center">
           <Mail className="mr-1 inline h-4 w-4 -translate-y-px" /> {language === 'fr' 
@@ -210,7 +210,7 @@ export function BookingSuccessPage({ language, onNavigate, bookingData }: Bookin
 
         <button
           onClick={() => onNavigate('home')}
-          className="w-full bg-gradient-to-r from-orange-600 to-red-600 text-white py-4 rounded-xl flex items-center justify-center gap-3 hover:shadow-xl transition-all active:scale-95"
+          className="w-full bg-[#FF8C00] text-white py-4 rounded-xl flex items-center justify-center gap-3 hover:shadow-xl transition-all active:scale-95"
         >
           <Home className="w-5 h-5" />
           {language === 'fr' ? 'Retour à l\'accueil' : 'Back to home'}

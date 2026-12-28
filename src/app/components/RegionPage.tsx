@@ -120,10 +120,10 @@ export function RegionPage({ regionId, onBack, onNavigate, onOpenMenu, language 
         {cover ? (
           <>
             <img src={cover} alt="" className="absolute inset-0 h-full w-full object-cover" />
-            <div className="absolute inset-0 bg-gradient-to-b from-[#7A3300]/60 via-[#C25E00]/50 to-[#FF8C00]/95" />
+            <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-black/25 to-black/70" />
           </>
         ) : (
-          <div className="absolute inset-0 bg-gradient-to-br from-[#FF8C00] to-[#C25E00]" />
+          <div className="absolute inset-0 bg-[#FF8C00]" />
         )}
         <div className="relative">
           <Header title="Mini-site régional" onBack={onBack} onOpenMenu={onOpenMenu} />

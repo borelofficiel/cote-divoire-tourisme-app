@@ -243,7 +243,7 @@ export function DestinationsPage({ language, onBack, onNavigate, onOpenMenu, ini
                       </p>
                       <p className="flex items-center justify-between text-lg leading-tight">
                         {c.name}
-                        <ChevronRight className="h-4 w-4 opacity-70 transition-transform group-hover:translate-x-0.5" />
+                        <ChevronRight className="h-4 w-4 opacity-70 transition-transform" />
                       </p>
                       <p className="line-clamp-1 text-xs text-white/80">{c.tagline}</p>
                     </div>

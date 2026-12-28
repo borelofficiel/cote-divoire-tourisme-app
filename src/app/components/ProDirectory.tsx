@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowLeft, Menu, Star, BadgeCheck, MapPin, Languages, Clock, Users, Award, X, Phone,
-  MessageCircle, Share2, ChevronRight, SlidersHorizontal, Sparkles, type LucideIcon,
+  MessageCircle, Share2, ChevronRight, SlidersHorizontal, type LucideIcon,
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { BottomNav } from './BottomNav';
@@ -25,21 +25,21 @@ const COPY: Record<ProKind, {
 }> = {
   guide: {
     kicker: 'Guides locaux', title: 'Trouver un guide',
-    subtitle: 'Des passionnés qui connaissent chaque sentier, chaque marché et chaque histoire.',
+    subtitle: 'Des guides installés sur place, payés à la journée, qui parlent votre langue.',
     cover: 'danMaskDance', noun: ['guide', 'guides'], placeholder: 'Ville, spécialité, langue…',
-    featured: 'Les guides les mieux notés', cta: 'Réserver ce guide', experience: 'ans sur le terrain', tripsLabel: 'voyageurs guidés',
+    featured: 'Les mieux notés', cta: 'Réserver ce guide', experience: 'ans sur le terrain', tripsLabel: 'voyageurs guidés',
   },
   planner: {
-    kicker: 'Travel planners', title: 'Votre voyage, pensé pour vous',
-    subtitle: 'Confiez vos envies : ils construisent l’itinéraire, réservent et vous accompagnent.',
+    kicker: 'Travel planners', title: 'Trouver un travel planner',
+    subtitle: 'Ils construisent l’itinéraire, réservent les hôtels et les chauffeurs, et restent joignables pendant le séjour.',
     cover: 'assinieLagoon', noun: ['planner', 'planners'], placeholder: 'Style de voyage, ville, langue…',
-    featured: 'Les planners recommandés', cta: 'Demander un devis', experience: 'ans d’expérience', tripsLabel: 'voyages conçus',
+    featured: 'Les mieux notés', cta: 'Demander un devis', experience: 'ans d’expérience', tripsLabel: 'voyages conçus',
   },
   agency: {
     kicker: 'Agences de voyage', title: 'Agences de voyage',
     subtitle: 'Circuits, billets, hôtels et visas auprès d’agences installées en Côte d’Ivoire.',
     cover: 'plateauNight', noun: ['agence', 'agences'], placeholder: 'Agence, ville, service…',
-    featured: 'Agences à la une', cta: 'Contacter l’agence', experience: 'ans d’activité', tripsLabel: 'clients servis',
+    featured: 'Les mieux notées', cta: 'Contacter l’agence', experience: 'ans d’activité', tripsLabel: 'clients servis',
   },
 };
 
@@ -72,8 +72,7 @@ function matches(p: Pro, q: string) {
 
 // Teintes chaudes pour les monogrammes (déterministes par nom)
 const TINTS = [
-  ['#FF8C00', '#C2410C'], ['#B45309', '#78350F'], ['#15803D', '#14532D'],
-  ['#E11D48', '#9F1239'], ['#0F766E', '#134E4A'], ['#D97706', '#92400E'],
+  ['#F6E7D4', '#7A3E0E'], ['#E9EEDF', '#3F5A24'], ['#F3E1DC', '#8A2E1C'], ['#E3ECEB', '#21524C'],
 ];
 const tint = (name: string) => TINTS[[...name].reduce((a, c) => a + c.charCodeAt(0), 0) % TINTS.length];
 
@@ -83,8 +82,8 @@ export function ProAvatar({ pro, size = 56 }: { pro: Pro; size?: number }) {
   return (
     <div
       aria-hidden
-      className={`relative grid shrink-0 place-items-center font-semibold text-white shadow-[0_6px_16px_-8px_rgba(120,50,0,0.6)] ring-[3px] ring-white ${agency ? 'rounded-2xl' : 'rounded-full'}`}
-      style={{ width: size, height: size, fontSize: size * 0.34, background: `linear-gradient(140deg, ${from}, ${to})`, letterSpacing: '0.02em' }}
+      className={`relative grid shrink-0 place-items-center font-semibold ring-2 ring-white ${agency ? 'rounded-2xl' : 'rounded-full'}`}
+      style={{ width: size, height: size, fontSize: size * 0.34, background: from, color: to }}
     >
       {initials(pro.name)}
       {pro.verified && (
@@ -236,7 +235,7 @@ function ProSheet({ pro, onClose }: { pro: Pro; onClose: () => void }) {
             <a
               href={`https://wa.me/${digits}?text=${encodeURIComponent(message)}`}
               target="_blank" rel="noreferrer"
-              className="flex h-12 flex-1 items-center justify-center gap-2 rounded-2xl bg-[#FF8C00] font-medium text-white shadow-[0_10px_24px_-12px_rgba(255,140,0,0.9)] transition-transform active:scale-[0.98]"
+              className="flex h-12 flex-1 items-center justify-center gap-2 rounded-2xl bg-[#FF8C00] font-medium text-white  transition-transform active:scale-[0.98]"
             >
               <MessageCircle className="h-5 w-5" /> {copy.cta}
             </a>
@@ -254,7 +253,7 @@ function FeaturedCard({ pro, onOpen }: { pro: Pro; onOpen: () => void }) {
   return (
     <button
       onClick={onOpen}
-      className="group relative h-64 w-52 shrink-0 snap-start overflow-hidden rounded-[26px] text-left shadow-[0_16px_32px_-18px_rgba(120,50,0,0.6)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF8C00]"
+      className="group relative h-64 w-52 shrink-0 snap-start overflow-hidden rounded-2xl text-left shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF8C00]"
     >
       <ImageWithFallback src={photo(pro.cover, 500)} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
       <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
@@ -277,10 +276,7 @@ function ProCard({ pro, index, onOpen }: { pro: Pro; index: number; onOpen: () =
     <motion.button
       type="button"
       onClick={onOpen}
-      initial={{ opacity: 0, y: 14 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: Math.min(index, 8) * 0.04, duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-      className="group w-full rounded-[24px] bg-white p-4 text-left shadow-[0_1px_2px_rgba(120,50,0,0.06),0_10px_28px_-16px_rgba(120,50,0,0.35)] ring-1 ring-orange-100/80 transition-[transform,box-shadow] duration-300 hover:-translate-y-0.5 hover:shadow-[0_2px_4px_rgba(120,50,0,0.06),0_18px_36px_-18px_rgba(120,50,0,0.45)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF8C00] active:scale-[0.99]"
+      className="group w-full rounded-2xl bg-white p-4 text-left shadow-sm ring-1 ring-orange-100/80 transition-transform duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF8C00] active:scale-[0.99]"
     >
       <div className="flex items-start gap-3.5">
         <ProAvatar pro={pro} />
@@ -317,7 +313,7 @@ function ProCard({ pro, index, onOpen }: { pro: Pro; index: number; onOpen: () =
             <span className="text-gray-500">{price.unit}</span>
           </p>
         </div>
-        <span className="inline-flex items-center gap-1 rounded-full bg-[#FF8C00] py-2 pl-3.5 pr-2.5 text-sm font-medium text-white transition-transform group-hover:translate-x-0.5">
+        <span className="inline-flex items-center gap-1 rounded-full bg-[#FF8C00] py-2 pl-3.5 pr-2.5 text-sm font-medium text-white transition-transform">
           Voir le profil <ChevronRight className="h-4 w-4" />
         </span>
       </div>
@@ -394,8 +390,7 @@ export function ProDirectory({ kind, language, onBack, onNavigate, onOpenMenu }:
           </button>
         </div>
         <div className="absolute inset-x-0 bottom-0 px-6 pb-12 text-white">
-          <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#FFB466]">{copy.kicker}</p>
-          <h1 className="mt-1.5 text-[30px] font-semibold leading-[1.05] tracking-tight">{copy.title}</h1>
+                    <h1 className="mt-1.5 text-[30px] font-semibold leading-[1.05] tracking-tight">{copy.title}</h1>
           <p className="mt-2 max-w-sm text-sm leading-relaxed text-white/80">{copy.subtitle}</p>
           <div className="mt-3 flex items-center gap-3 text-xs text-white/85">
             <span className="inline-flex items-center gap-1"><Users className="h-3.5 w-3.5" /> {all.length} {copy.noun[1]}</span>
@@ -427,8 +422,7 @@ export function ProDirectory({ kind, language, onBack, onNavigate, onOpenMenu }:
         <section className="pt-7">
           <div className="flex items-end justify-between px-6">
             <div>
-              <p className="inline-flex items-center gap-1 text-[11px] font-medium uppercase tracking-[0.14em] text-[#C25E00]"><Sparkles className="h-3 w-3" /> Sélection</p>
-              <h2 className="mt-1 text-xl font-semibold tracking-tight text-gray-900">{copy.featured}</h2>
+                            <h2 className="mt-1 text-xl font-semibold tracking-tight text-gray-900">{copy.featured}</h2>
             </div>
           </div>
           <div className="mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-6 pb-2 scrollbar-hide scroll-pl-6">
@@ -486,7 +480,7 @@ export function ProDirectory({ kind, language, onBack, onNavigate, onOpenMenu }:
         </div>
 
         {n === 0 ? (
-          <div className="rounded-[24px] border border-dashed border-orange-200 bg-white/60 px-6 py-10 text-center">
+          <div className="rounded-2xl border border-dashed border-orange-200 bg-white/60 px-6 py-10 text-center">
             <p className="font-medium text-gray-900">Aucun {copy.noun[0]} ne correspond</p>
             <p className="mt-1 text-sm text-gray-500">Essayez une autre ville ou retirez un filtre.</p>
             <button onClick={reset} className="mt-4 rounded-full bg-gray-900 px-4 py-2 text-sm text-white">Tout afficher</button>
@@ -503,7 +497,7 @@ export function ProDirectory({ kind, language, onBack, onNavigate, onOpenMenu }:
             <button
               key={k}
               onClick={() => onNavigate(k === 'guide' ? 'guides' : k === 'planner' ? 'planners' : 'agencies')}
-              className="relative h-28 overflow-hidden rounded-[22px] text-left"
+              className="relative h-28 overflow-hidden rounded-2xl text-left"
             >
               <ImageWithFallback src={photo(COPY[k].cover, 500)} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-black/10" />

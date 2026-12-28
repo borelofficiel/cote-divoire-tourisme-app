@@ -91,7 +91,7 @@ export function VirtualCardPage({ language, onNavigate, onOpenMenu }: VirtualCar
           animate={{ opacity: 1, y: 0 }}
           className="relative mb-6"
         >
-          <div className="bg-gradient-to-br from-orange-600 via-red-600 to-orange-700 rounded-3xl p-6 text-white shadow-2xl">
+          <div className="bg-[#FF8C00] rounded-3xl p-6 text-white shadow-2xl">
             {/* Card Pattern Background */}
             <div className="absolute inset-0 overflow-hidden rounded-3xl opacity-10">
               <div className="absolute -top-10 -right-10 w-40 h-40 border-8 border-white rounded-full"></div>
@@ -400,9 +400,9 @@ export function VirtualCardPage({ language, onNavigate, onOpenMenu }: VirtualCar
 
             <div className="space-y-4 mb-6">
               {benefits.map((benefit, index) => (
-                <div key={index} className="bg-gradient-to-r from-orange-50 to-red-50 rounded-xl p-4">
+                <div key={index} className="bg-orange-50 rounded-xl p-4">
                   <div className="flex items-start gap-3">
-                    <div className="bg-gradient-to-br from-orange-500 to-red-500 p-2 rounded-lg">
+                    <div className="bg-[#FF8C00] p-2 rounded-lg">
                       <benefit.icon className="w-5 h-5 text-white" />
                     </div>
                     <div className="flex-1">

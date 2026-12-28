@@ -13,7 +13,7 @@ export function BrandLogo({ className = 'w-36', variant = 'onOrange' }: { classN
 
   return (
     <span
-      className={`block max-w-full ${onOrange ? 'rounded-2xl bg-[#FFF8EF] px-3 py-1.5 shadow-[0_6px_18px_-8px_rgba(120,40,0,0.55)] ring-1 ring-white/60' : ''} ${className}`}
+      className={`block max-w-full ${onOrange ? 'rounded-2xl bg-[#FFF8EF] px-3 py-1.5 shadow-sm ring-1 ring-white/60' : ''} ${className}`}
     >
       {failed ? (
         <span className="block text-center text-sm font-semibold text-[#781810]">{BRAND_NAME}</span>

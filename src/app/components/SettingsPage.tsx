@@ -93,7 +93,7 @@ export function SettingsPage({ language, onBack, onNavigate, onOpenMenu, onLangu
   return (
     <div className="min-h-screen bg-gray-50 pb-20">
       {/* Header */}
-      <div className="bg-gradient-to-r from-orange-500 to-orange-600 text-white px-6 pt-6 pb-6">
+      <div className="bg-[#FF8C00] text-white px-6 pt-6 pb-6">
         <div className="flex items-center justify-between mb-4">
           <button
             onClick={onBack}

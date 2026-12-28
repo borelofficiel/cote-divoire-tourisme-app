@@ -17,24 +17,24 @@ interface HomePageProps {
 
 const content = {
   fr: {
-    greeting: 'Bienvenue en Côte d\'Ivoire',
-    hero1: 'Laissez-vous sublimer à chaque étape de votre voyage',
-    hero2: 'Bienvenue en Côte d\'Ivoire, terre de diversité et de merveilles',
-    explore: 'Explorer les destinations →',
+    greeting: 'Akwaba !',
+    hero1: 'Où partir ce week-end ?',
+    hero2: 'Akwaba. Plages, montagnes, maquis et fêtes de village, de San-Pédro à Korhogo.',
+    explore: 'Voir les destinations',
     services: 'Services',
-    events: 'Festivals en Côte d’Ivoire – Le cœur battant de notre art de vivre',
+    events: 'Festivals',
     destinations: 'Destinations populaires',
-    maquis: 'Maquis référencés – À la découverte de la gastronomie ivoirienne',
+    maquis: 'Maquis',
   },
   en: {
     greeting: 'Welcome to Ivory Coast',
-    hero1: 'Let yourself be amazed at every step of your journey',
-    hero2: 'Welcome to Ivory Coast, land of diversity and wonders',
-    explore: 'Explore destinations →',
+    hero1: 'Where to this weekend?',
+    hero2: 'Akwaba. Beaches, mountains, maquis and village festivals, from San-Pédro to Korhogo.',
+    explore: 'See destinations',
     services: 'Services',
-    events: 'Must-see events',
+    events: 'Festivals',
     destinations: 'Popular destinations',
-    maquis: 'Listed maquis – Discover Ivorian cuisine',
+    maquis: 'Maquis',
   },
   ar: {
     greeting: 'مرحبا بكم في ساحل العاج',
@@ -311,9 +311,9 @@ export function HomePage({ language, onNavigate, onOpenMenu, onLanguageChange }:
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.15 + index * 0.04, ease: [0.16, 1, 0.3, 1] }}
                 onClick={() => onNavigate(service.page)}
-                className="group flex flex-col items-center gap-2 rounded-[22px] bg-white px-2 pb-3 pt-4 shadow-[0_1px_2px_rgba(120,50,0,0.06),0_10px_24px_-16px_rgba(120,50,0,0.35)] ring-1 ring-orange-100/80 transition-transform active:scale-95"
+                className="group flex flex-col items-center gap-2 rounded-2xl bg-white px-2 pb-3 pt-4 shadow-sm ring-1 ring-orange-100/80 transition-transform active:scale-95"
               >
-                <AppIcon icon={service.icon} tone="solid" className="transition-transform duration-300 group-hover:-translate-y-0.5" />
+                <AppIcon icon={service.icon} />
                 <span className="text-[12px] font-medium leading-tight text-gray-800 text-center">
                   {language === 'fr' ? service.labelFr : language === 'en' ? service.labelEn : service.labelAr}
                 </span>
@@ -335,7 +335,7 @@ export function HomePage({ language, onNavigate, onOpenMenu, onLanguageChange }:
               className={`group relative overflow-hidden rounded-2xl text-left text-white shadow-md ${tile.span}`}
             >
               <img src={tile.img} alt={tile.title} loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#C25E00]/90 via-[#FF8C00]/25 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent" />
               <div className="absolute inset-x-0 bottom-0 p-3">
                 <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-white/85">{tile.sub}</p>
                 <p className="text-xl leading-tight">{tile.title} →</p>
@@ -358,9 +358,9 @@ export function HomePage({ language, onNavigate, onOpenMenu, onLanguageChange }:
           {/* Description des Festivals */}
           <p className="text-sm text-gray-600 mb-4">
             {language === 'fr' 
-              ? 'Festivals en Côte d\'Ivoire – Le cœur battant de notre art de vivre. De la gastronomie aux traditions, en passant par la musique et les fêtes populaires, les festivals révèlent toute la richesse et la diversité du style de vie ivoirien. Vivez l\'émotion, Découvrez les festivals. Découvrez la Côte d\'Ivoire.'
+              ? 'Fêtes de génération, carnavals, festivals de masques : le calendrier mois par mois. Entrée libre.'
               : language === 'en'
-              ? 'Festivals in Ivory Coast – The beating heart of our way of life. From gastronomy to traditions, music and popular celebrations, festivals reveal the richness and diversity of the Ivorian lifestyle. Live the emotion, Discover the festivals. Discover Ivory Coast.'
+              ? 'Generation festivals, carnivals, mask festivals: the calendar month by month. Free entry.'
               : 'المهرجانات في ساحل العاج - قلب طريقة حياتنا النابض. من فن الطهي إلى التقاليد، مروراً بالموسيقى والاحتفالات الشعبية، تكشف المهرجانات عن ثراء وتنوع نمط الحياة الإيفواري. عش العاطفة، اكتشف المهرجانات. اكتشف ساحل العاج.'
             }
           </p>
@@ -497,8 +497,7 @@ export function HomePage({ language, onNavigate, onOpenMenu, onLanguageChange }:
           {/* Description des maquis référencés */}
           <p className="text-sm text-gray-600 mb-4">
             {language === 'fr' 
-              ? `Le maquis est le lieu emblématique de découverte de la gastronomie ivoirienne. Qu'il soit installé dans un espace clos ou, le plus souvent, en plein air, il incarne la convivialité, le partage et l'art de vivre local.
-Les maquis présentés ici sont référencés par Côte d'Ivoire Tourisme : une première étape pour les faire connaître, avant une future labellisation.`
+              ? `Attiéké poisson, alloco, kedjenou… Ces maquis sont référencés par Côte d'Ivoire Tourisme, en attendant une future labellisation.`
               : language === 'en'
               ? 'These maquis are listed by Côte d\'Ivoire Tourisme: a first step to make them known, before a future label.'
               : 'المطاعم المميزة هي مجموعة مختارة من أفضل المطاعم في ساحل العاج، معترف بها لجودة خدماتها والنظافة والضيافة والاحترافية.'

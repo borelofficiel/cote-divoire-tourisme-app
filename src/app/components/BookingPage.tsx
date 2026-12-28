@@ -235,7 +235,7 @@ export function BookingPage({ language, onBack, onNavigate, onOpenMenu }: Bookin
                   className="bg-white rounded-2xl p-5 shadow-md hover:shadow-xl transition-all"
                 >
                   <div className="flex gap-4">
-                    <div className="w-20 h-20 rounded-full bg-gradient-to-br from-orange-500 to-red-500 flex items-center justify-center text-white text-2xl flex-shrink-0">
+                    <div className="w-20 h-20 rounded-full bg-[#FF8C00] flex items-center justify-center text-white text-2xl flex-shrink-0">
                       {guide.name.charAt(0)}
                     </div>
                     <div className="flex-1">
@@ -279,7 +279,7 @@ export function BookingPage({ language, onBack, onNavigate, onOpenMenu }: Bookin
 
         {(selectedCategory === 'transport' || selectedCategory === 'activities') && (
           <div className="text-center py-12">
-            <div className="bg-gradient-to-br from-orange-100 to-red-100 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4">
+            <div className="bg-orange-50 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4">
               {selectedCategory === 'transport' ? (
                 <Car className="w-10 h-10 text-orange-600" />
               ) : (

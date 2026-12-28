@@ -154,10 +154,10 @@ function RegionCard({ region, onOpen }: { region: Region; onOpen: () => void }) 
       {cover ? (
         <>
           <img src={cover} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#7A3300]/90 via-[#FF8C00]/20 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent" />
         </>
       ) : (
-        <div className="absolute inset-0 bg-gradient-to-br from-[#FF8C00] to-[#C25E00]">
+        <div className="absolute inset-0 bg-[#FF8C00]">
           <MapPin className="absolute -right-3 -top-3 h-20 w-20 text-white/15" />
         </div>
       )}

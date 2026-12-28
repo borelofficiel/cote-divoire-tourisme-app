@@ -117,7 +117,7 @@ export function ExperiencesPage({ language, onBack, onNavigate, onOpenMenu }: Ex
   return (
     <div className="min-h-screen bg-gray-50 pb-20">
       {/* Header */}
-      <div className="bg-gradient-to-r from-red-600 via-orange-600 to-red-600 text-white px-6 py-6">
+      <div className="bg-[#FF8C00] text-white px-6 py-6">
         <div className="flex items-center gap-4 mb-6">
           <button
             onClick={onBack}
@@ -217,7 +217,7 @@ export function ExperiencesPage({ language, onBack, onNavigate, onOpenMenu }: Ex
         </div>
 
         {/* CTA */}
-        <div className="bg-gradient-to-r from-orange-500 to-red-500 rounded-2xl p-6 text-white text-center">
+        <div className="bg-[#FF8C00] rounded-2xl p-6 text-white text-center">
           <h3 className="text-xl mb-2">
             {language === 'fr' ? 'Créez votre expérience sur mesure' : language === 'en' ? 'Create your custom experience' : 'أنشئ تجربتك المخصصة'}
           </h3>

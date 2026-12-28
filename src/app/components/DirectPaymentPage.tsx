@@ -114,7 +114,7 @@ Statut: PAYÉ ✓
 
 ═════════════════════════════════════════
     Merci d'avoir choisi ${BRAND_NAME}
-      Bon voyage en Côte d'Ivoire ! 🇨🇮
+      Bon voyage en Côte d'Ivoire !
 ═════════════════════════════════════════
 `;
 
@@ -207,7 +207,7 @@ Statut: PAYÉ ✓
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
-      <div className="bg-gradient-to-r from-[#FF8C00] to-orange-600 text-white px-6 py-6 sticky top-0 z-10">
+      <div className="bg-[#FF8C00] text-white px-6 py-6 sticky top-0 z-10">
         <div className="flex items-center gap-3 mb-4">
           <button
             onClick={onBack}
@@ -271,7 +271,7 @@ Statut: PAYÉ ✓
               </div>
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 bg-gradient-to-r from-[#FF8C00] to-orange-600 rounded-xl flex items-center justify-center">
+                  <div className="w-12 h-12 bg-[#FF8C00] rounded-xl flex items-center justify-center">
                     <CreditCard className="w-6 h-6 text-white" />
                   </div>
                   <div className="text-left">
@@ -355,7 +355,7 @@ Statut: PAYÉ ✓
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="bg-gradient-to-r from-orange-50 to-orange-100 rounded-2xl p-6 border border-orange-200"
+              className="bg-orange-50 rounded-2xl p-6 border border-orange-200"
             >
               <div className="flex items-start gap-3 mb-4">
                 <div className="w-10 h-10 bg-green-500 rounded-full flex items-center justify-center flex-shrink-0">
@@ -461,7 +461,7 @@ Statut: PAYÉ ✓
             className={`w-full py-4 rounded-xl text-lg text-white transition-all ${
               !paymentMethod
                 ? 'bg-gray-400 cursor-not-allowed'
-                : 'bg-gradient-to-r from-[#FF8C00] to-orange-600 hover:shadow-xl active:scale-95'
+                : 'bg-[#FF8C00] hover:shadow-xl active:scale-95'
             }`}
           >
             {language === 'fr' ? 'Continuer' : language === 'en' ? 'Continue' : 'متابعة'}
@@ -749,7 +749,7 @@ Statut: PAYÉ ✓
         >
           <div className="bg-white rounded-2xl shadow-lg overflow-hidden">
             {/* Success Header */}
-            <div className="bg-gradient-to-r from-green-500 to-green-600 text-white p-8 text-center">
+            <div className="bg-green-600 text-white p-8 text-center">
               <motion.div
                 initial={{ scale: 0 }}
                 animate={{ scale: 1 }}
