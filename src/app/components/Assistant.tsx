@@ -202,10 +202,10 @@ export function Assistant({ onNavigate }: { onNavigate: Nav }) {
               exit={{ scale: 0.6, opacity: 0 }}
               onClick={() => setOpen(true)}
               aria-label="Ouvrir l’assistant"
-              className="pointer-events-auto inline-flex items-center gap-2 rounded-full bg-gray-900 py-3 pl-3.5 pr-4 text-sm text-white shadow-[0_10px_30px_-8px_rgba(0,0,0,0.5)] active:scale-95"
+              title="Assistant"
+              className="pointer-events-auto grid size-14 place-items-center rounded-full bg-[#FF8C00] text-white shadow-[0_12px_28px_-8px_rgba(194,94,0,0.75)] ring-4 ring-white/70 transition-transform hover:scale-105 active:scale-95"
             >
-              <span className="grid size-7 place-items-center rounded-full bg-[#FF8C00]"><MessageCircle className="h-4 w-4" /></span>
-              Assistant
+              <MessageCircle className="h-6 w-6" />
             </motion.button>
           )}
         </AnimatePresence>

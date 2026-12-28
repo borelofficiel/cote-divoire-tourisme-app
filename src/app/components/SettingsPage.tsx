@@ -1,4 +1,5 @@
 import { motion, AnimatePresence } from 'motion/react';
+import { useDarkMode } from '../lib/theme';
 import { ArrowLeft, Menu, ChevronDown, Check, Globe, Bell, Moon, Volume2, Shield, Smartphone } from 'lucide-react';
 import { BottomNav } from './BottomNav';
 import { useState } from 'react';
@@ -51,7 +52,7 @@ const settingsSections = [
 export function SettingsPage({ language, onBack, onNavigate, onOpenMenu, onLanguageChange }: SettingsPageProps) {
   const [isLanguageOpen, setIsLanguageOpen] = useState(false);
   const [notifications, setNotifications] = useState(true);
-  const [darkMode, setDarkMode] = useState(false);
+  const [darkMode, setDarkMode] = useDarkMode();
   const [sounds, setSounds] = useState(true);
 
   const handleLanguageClick = (lang: LanguageOption) => {

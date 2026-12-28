@@ -37,10 +37,14 @@ const chip = (active: boolean) =>
 function MaquisCard({ item, index, onOpen }: { item: CatalogItem; index: number; onOpen: () => void }) {
   return (
     <motion.article
+      role="button"
+      tabIndex={0}
+      onClick={onOpen}
+      onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen(); } }}
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: Math.min(index, 6) * 0.05, duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-      className="group overflow-hidden rounded-3xl bg-white shadow-[0_10px_30px_-14px_rgba(120,50,0,0.35)] ring-1 ring-orange-100"
+      className="group cursor-pointer transition-transform duration-300 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF8C00] overflow-hidden rounded-3xl bg-white shadow-[0_10px_30px_-14px_rgba(120,50,0,0.35)] ring-1 ring-orange-100"
     >
       <div className="relative h-44 overflow-hidden">
         <ImageWithFallback src={item.image} alt={item.name} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
@@ -66,9 +70,9 @@ function MaquisCard({ item, index, onOpen }: { item: CatalogItem; index: number;
           </div>
           <div className="shrink-0 text-right">
             <p className="text-xs text-gray-500">{formatPrice(item)}</p>
-            <button onClick={onOpen} className="mt-1 inline-flex items-center gap-1 rounded-lg bg-[#FF8C00] px-3 py-1.5 text-sm text-white transition-all hover:bg-[#E67E00] active:scale-95">
+            <span  className="mt-1 inline-flex items-center gap-1 rounded-lg bg-[#FF8C00] px-3 py-1.5 text-sm text-white transition-all hover:bg-[#E67E00] active:scale-95">
               Réserver <ArrowUpRight className="h-3.5 w-3.5" />
-            </button>
+            </span>
           </div>
         </div>
       </div>

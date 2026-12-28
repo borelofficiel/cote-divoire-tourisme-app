@@ -1,8 +1,9 @@
 import { motion, AnimatePresence } from 'motion/react';
-import { ArrowLeft, Plus, X, Calendar, Save, Trash2, Menu, UtensilsCrossed, Bed, Camera, Download, DollarSign, CreditCard, Flame, PartyPopper, Car, Search, Star, CalendarDays } from 'lucide-react';
-import { useMemo, useState } from 'react';
-import { CATALOG, CITY_NAMES, CatalogItem, MONTHS, formatPrice, matchesQuery } from '../data/catalog';
+import { ArrowLeft, Plus, X, Calendar, Save, Trash2, Menu, UtensilsCrossed, Bed, Camera, Download, CreditCard, Flame, PartyPopper, Car, Search, Star, CalendarDays, ChevronLeft, ChevronRight, Check, Sparkles } from 'lucide-react';
+import { ReactNode, useMemo, useState } from 'react';
+import { CATALOG, CITIES, CITY_NAMES, CatalogItem, MONTHS, formatPrice, matchesQuery } from '../data/catalog';
 import { BRAND_NAME } from './BrandLogo';
+import { photo } from '../data/photos';
 
 interface CreateItineraryPageProps {
   language: 'fr' | 'en' | 'ar';
@@ -73,6 +74,38 @@ function ActivityIcon({ type, className = 'w-4 h-4' }: { type: ItineraryActivity
   return <Icon className={`${className} ${def.tone.split(' ').find(c => c.startsWith('text-'))}`} />;
 }
 
+/** Date locale au format AAAA-MM-JJ (sans décalage de fuseau). */
+function toISO(d: Date) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+function fromISO(iso: string) {
+  const [y, m, d] = iso.split('-').map(Number);
+  return new Date(y, (m || 1) - 1, d || 1);
+}
+function addDaysISO(iso: string, n: number) {
+  const d = fromISO(iso);
+  d.setDate(d.getDate() + n);
+  return toISO(d);
+}
+/** « mar. 14 janv. » (court) ou « mardi 14 janvier » (long) */
+function fmtDay(iso: string, style: 'short' | 'long' | 'medium' = 'medium') {
+  if (!iso) return '';
+  const opts: Intl.DateTimeFormatOptions =
+    style === 'long' ? { weekday: 'long', day: 'numeric', month: 'long' }
+    : style === 'short' ? { weekday: 'short', day: 'numeric' }
+    : { weekday: 'short', day: 'numeric', month: 'short' };
+  return fromISO(iso).toLocaleDateString('fr-FR', opts);
+}
+
+/** Barre d'action fixée en bas, dans la largeur de l'app. */
+function BottomBar({ children }: { children: ReactNode }) {
+  return (
+    <div className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-lg border-t border-orange-100 bg-[#FFF6EB]/95 px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur">
+      {children}
+    </div>
+  );
+}
+
 export function CreateItineraryPage({ language, onBack, onSave, onOpenMenu, onNavigate }: CreateItineraryPageProps) {
   const [step, setStep] = useState<'dates' | 'days' | 'summary'>('dates');
   const [title, setTitle] = useState('');
@@ -99,11 +132,8 @@ export function CreateItineraryPage({ language, onBack, onSave, onOpenMenu, onNa
   // Calculer le nombre de jours
   const calculateDays = () => {
     if (!startDate || !endDate) return 0;
-    const start = new Date(startDate);
-    const end = new Date(endDate);
-    const diffTime = Math.abs(end.getTime() - start.getTime());
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-    return diffDays + 1;
+    const diff = Math.round((fromISO(endDate).getTime() - fromISO(startDate).getTime()) / 86400000);
+    return diff < 0 ? 0 : diff + 1;
   };
 
   // Initialiser les jours
@@ -112,22 +142,23 @@ export function CreateItineraryPage({ language, onBack, onSave, onOpenMenu, onNa
     if (numDays === 0) return;
 
     const newDays: DayPlan[] = [];
-    const start = new Date(startDate);
 
     for (let i = 0; i < numDays; i++) {
-      const dayDate = new Date(start);
-      dayDate.setDate(start.getDate() + i);
-      
       newDays.push({
         id: `day-${i + 1}`,
         dayNumber: i + 1,
-        date: dayDate.toISOString().split('T')[0],
+        date: addDaysISO(startDate, i),
         city: '',
         activities: []
       });
     }
 
-    setDays(newDays);
+    // On garde le programme déjà saisi si les jours correspondent
+    setDays(prev => newDays.map(d => {
+      const old = prev.find(p => p.date === d.date);
+      return old ? { ...old, dayNumber: d.dayNumber, id: d.id } : d;
+    }));
+    setCurrentDayIndex(0);
     setStep('days');
   };
 
@@ -341,313 +372,330 @@ Généré le ${new Date().toLocaleDateString('fr-FR')}
 
   const pickerDef = ACTIVITY_TYPES.find(t => t.type === activityType);
 
-  return (
-    <div className="min-h-screen bg-gray-50 pb-24">
-      {/* Header */}
-      <div className="bg-[#FF8C00] text-white px-6 py-6 sticky top-0 z-10 shadow-lg">
-        <div className="flex items-center justify-between">
-          <button onClick={onBack} className="bg-white/20 p-2 rounded-full hover:bg-white/30 transition-colors">
-            <ArrowLeft className="w-5 h-5" />
-          </button>
-          <h1 className="text-xl">{language === 'fr' ? 'Créer mon itinéraire' : 'Create my itinerary'}</h1>
-          <button onClick={onOpenMenu} className="bg-white/20 p-2 rounded-full hover:bg-white/30 transition-colors">
-            <Menu className="w-5 h-5" />
-          </button>
-        </div>
+  const STEPS: { key: typeof step; label: string }[] = [
+    { key: 'dates', label: 'Le voyage' },
+    { key: 'days', label: 'Jour par jour' },
+    { key: 'summary', label: 'Récapitulatif' },
+  ];
+  const stepIndex = STEPS.findIndex(s => s.key === step);
+  const nbDays = calculateDays();
+  const datesValid = !!startDate && !!endDate && endDate >= startDate;
+  const tripTotal = calculateTotalPrice();
+  const activityCount = days.reduce((n, d) => n + d.activities.length, 0);
+  const tripCities = Array.from(new Set(days.map(d => d.city).filter(Boolean)));
 
-        {/* Progress Steps */}
-        <div className="flex items-center justify-center gap-2 mt-4">
-          <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm ${step === 'dates' ? 'bg-white text-[#FF8C00]' : 'bg-white/30'}`}>1</div>
-          <div className={`h-1 w-12 ${step !== 'dates' ? 'bg-white' : 'bg-white/30'}`}></div>
-          <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm ${step === 'days' ? 'bg-white text-[#FF8C00]' : 'bg-white/30'}`}>2</div>
-          <div className={`h-1 w-12 ${step === 'summary' ? 'bg-white' : 'bg-white/30'}`}></div>
-          <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm ${step === 'summary' ? 'bg-white text-[#FF8C00]' : 'bg-white/30'}`}>3</div>
+  const setDuration = (n: number) => {
+    const from = startDate || toISO(new Date());
+    if (!startDate) setStartDate(from);
+    setEndDate(addDaysISO(from, n - 1));
+  };
+
+  return (
+    <div className="min-h-screen bg-[#FFF6EB] pb-32">
+      {/* En-tête + étapes */}
+      <div className="sticky top-0 z-30 bg-[#FF8C00] px-5 pb-4 pt-4 text-white shadow-[0_10px_30px_-18px_rgba(120,50,0,0.8)]">
+        <div className="flex items-center justify-between gap-3">
+          <button onClick={step === 'dates' ? onBack : () => setStep(step === 'summary' ? 'days' : 'dates')} aria-label="Retour" className="grid size-10 place-items-center rounded-full bg-white/20 hover:bg-white/30">
+            <ArrowLeft className="h-5 w-5" />
+          </button>
+          <div className="min-w-0 text-center">
+            <h1 className="text-lg leading-tight">{language === 'fr' ? 'Créer mon itinéraire' : 'Create my itinerary'}</h1>
+            <p className="truncate text-xs text-white/85">{step === 'dates' ? 'Étape 1 sur 3' : title || 'Mon voyage'}</p>
+          </div>
+          <button onClick={onOpenMenu} aria-label="Menu" className="grid size-10 place-items-center rounded-full bg-white/20 hover:bg-white/30">
+            <Menu className="h-5 w-5" />
+          </button>
         </div>
+        <ol className="mt-4 grid grid-cols-3 gap-2">
+          {STEPS.map((s, i) => (
+            <li key={s.key} className="min-w-0">
+              <div className="h-1.5 overflow-hidden rounded-full bg-white/25">
+                <motion.div className="h-full rounded-full bg-white" initial={false} animate={{ width: i <= stepIndex ? '100%' : '0%' }} transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }} />
+              </div>
+              <p className={`mt-1.5 truncate text-[11px] ${i === stepIndex ? 'font-semibold text-white' : 'text-white/75'}`}>{i + 1}. {s.label}</p>
+            </li>
+          ))}
+        </ol>
       </div>
 
-      {/* Step 1: Dates */}
+      {/* Étape 1 : le voyage */}
       {step === 'dates' && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          className="px-6 py-6 space-y-6"
-        >
-          {/* Title */}
-          <div className="bg-white rounded-2xl p-5 shadow-md">
-            <label className="block text-sm text-gray-600 mb-2">
-              {language === 'fr' ? 'Nom de votre voyage *' : 'Trip name *'}
-            </label>
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }} className="space-y-4 px-5 py-5">
+          <div className="relative h-44 overflow-hidden rounded-3xl text-white shadow-md">
+            <img src={photo('dentMan', 960)} alt="" className="absolute inset-0 h-full w-full object-cover" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#7A3300]/90 via-[#C25E00]/30 to-transparent" />
+            <div className="absolute inset-x-0 bottom-0 p-5">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/85">Votre voyage, à votre rythme</p>
+              <p className="mt-1 text-2xl leading-tight tracking-[-0.02em]">Composez votre Côte d’Ivoire, jour après jour</p>
+            </div>
+          </div>
+
+          <section className="rounded-3xl bg-white p-5 ring-1 ring-orange-100">
+            <label htmlFor="trip-title" className="text-sm font-medium text-gray-900">{language === 'fr' ? 'Nom de votre voyage' : 'Trip name'}</label>
             <input
+              id="trip-title"
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder={language === 'fr' ? 'Ex: Découverte de la Côte d\'Ivoire' : 'Ex: Discovering Ivory Coast'}
-              className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FF8C00]"
+              placeholder={language === 'fr' ? 'Ex. : Découverte de la Côte d’Ivoire' : 'Ex: Discovering Ivory Coast'}
+              className="mt-2 w-full rounded-2xl bg-gray-50 px-4 py-3.5 text-base text-gray-900 ring-1 ring-gray-200 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#FF8C00]"
             />
-          </div>
-
-          {/* Dates */}
-          <div className="bg-white rounded-2xl p-5 shadow-md">
-            <div className="flex items-center gap-2 mb-3">
-              <Calendar className="w-5 h-5 text-[#FF8C00]" />
-              <h3 className="text-gray-800">{language === 'fr' ? 'Dates du voyage *' : 'Travel dates *'}</h3>
+            <div className="scrollbar-hide -mx-5 mt-3 flex gap-2 overflow-x-auto px-5">
+              {['Week-end à Assinie', 'Grand tour de Côte d’Ivoire', 'Escapade dans l’Ouest', 'Le Nord sénoufo'].map(s => (
+                <button key={s} onClick={() => setTitle(s)} className={`shrink-0 rounded-full px-3 py-1.5 text-xs transition-colors ${title === s ? 'bg-[#FF8C00] text-white' : 'bg-orange-50 text-[#C25E00] hover:bg-orange-100'}`}>{s}</button>
+              ))}
             </div>
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="block text-xs text-gray-500 mb-1">
-                  {language === 'fr' ? 'Date de début' : 'Start date'}
-                </label>
-                <input
-                  type="date"
-                  value={startDate}
-                  onChange={(e) => setStartDate(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#FF8C00] text-sm"
-                />
-              </div>
-              <div>
-                <label className="block text-xs text-gray-500 mb-1">
-                  {language === 'fr' ? 'Date de fin' : 'End date'}
-                </label>
-                <input
-                  type="date"
-                  value={endDate}
-                  onChange={(e) => setEndDate(e.target.value)}
-                  min={startDate}
-                  className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#FF8C00] text-sm"
-                />
-              </div>
+          </section>
+
+          <section className="rounded-3xl bg-white p-5 ring-1 ring-orange-100">
+            <div className="flex items-center gap-2">
+              <span className="grid size-8 place-items-center rounded-full bg-orange-50"><Calendar className="h-4 w-4 text-[#FF8C00]" /></span>
+              <h3 className="text-sm font-medium text-gray-900">{language === 'fr' ? 'Quand partez-vous ?' : 'When are you going?'}</h3>
             </div>
+            <div className="mt-3 grid grid-cols-2 gap-3">
+              <label className="block rounded-2xl bg-gray-50 px-3.5 py-2.5 ring-1 ring-gray-200 focus-within:ring-2 focus-within:ring-[#FF8C00]">
+                <span className="block text-[11px] uppercase tracking-wide text-gray-500">{language === 'fr' ? 'Départ' : 'Start'}</span>
+                <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} className="w-full bg-transparent text-sm text-gray-900 focus:outline-none" />
+              </label>
+              <label className="block rounded-2xl bg-gray-50 px-3.5 py-2.5 ring-1 ring-gray-200 focus-within:ring-2 focus-within:ring-[#FF8C00]">
+                <span className="block text-[11px] uppercase tracking-wide text-gray-500">{language === 'fr' ? 'Retour' : 'End'}</span>
+                <input type="date" value={endDate} min={startDate} onChange={(e) => setEndDate(e.target.value)} className="w-full bg-transparent text-sm text-gray-900 focus:outline-none" />
+              </label>
+            </div>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {[{ n: 2, l: 'Week-end' }, { n: 4, l: '4 jours' }, { n: 7, l: '1 semaine' }, { n: 14, l: '2 semaines' }].map(d => (
+                <button key={d.n} onClick={() => setDuration(d.n)} className={`rounded-full px-3 py-1.5 text-xs transition-colors ${datesValid && nbDays === d.n ? 'bg-gray-900 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}>{d.l}</button>
+              ))}
+            </div>
+            <AnimatePresence>
+              {datesValid && (
+                <motion.p initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} className="mt-3 overflow-hidden rounded-2xl bg-orange-50 px-4 py-3 text-sm text-[#C25E00]">
+                  <strong>{nbDays} jour{nbDays > 1 ? 's' : ''}</strong>{nbDays > 1 ? ` · ${nbDays - 1} nuit${nbDays > 2 ? 's' : ''}` : ''} — du {fmtDay(startDate)} au {fmtDay(endDate)}
+                </motion.p>
+              )}
+              {startDate && endDate && !datesValid && (
+                <p className="mt-3 rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-700">La date de retour doit être après le départ.</p>
+              )}
+            </AnimatePresence>
+          </section>
 
-            {startDate && endDate && (
-              <div className="mt-3 p-3 bg-orange-50 rounded-lg">
-                <p className="text-sm text-[#FF8C00]">
-                  {language === 'fr' ? `Durée du voyage : ${calculateDays()} jour${calculateDays() > 1 ? 's' : ''}` : `Trip duration: ${calculateDays()} day${calculateDays() > 1 ? 's' : ''}`}
-                </p>
-              </div>
-            )}
-          </div>
-
-          <button
-            onClick={initializeDays}
-            disabled={!title || !startDate || !endDate}
-            className="w-full bg-[#FF8C00] text-white py-4 rounded-xl hover:bg-[#FF8C00]/90 transition-all disabled:bg-gray-300 disabled:cursor-not-allowed"
-          >
-            {language === 'fr' ? 'Suivant : Planifier les jours' : 'Next: Plan days'}
-          </button>
+          <BottomBar>
+            <button
+              onClick={initializeDays}
+              disabled={!title.trim() || !datesValid}
+              className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#FF8C00] py-4 text-white shadow-[0_12px_24px_-12px_rgba(255,140,0,0.9)] transition-all active:scale-[0.98] disabled:bg-gray-300 disabled:shadow-none"
+            >
+              {language === 'fr' ? 'Planifier les jours' : 'Plan days'} <ChevronRight className="h-5 w-5" />
+            </button>
+          </BottomBar>
         </motion.div>
       )}
 
-      {/* Step 2: Days Planning */}
-      {step === 'days' && (
-        <div className="px-6 py-6 space-y-6">
-          {/* Day Selector */}
-          <div className="bg-white rounded-2xl p-4 shadow-md">
-            <div className="flex gap-2 overflow-x-auto pb-2">
-              {days.map((day, index) => (
+      {/* Étape 2 : jour par jour */}
+      {step === 'days' && currentDay && (
+        <div className="py-4">
+          {/* Jours */}
+          <div className="scrollbar-hide edge-fade flex gap-2 overflow-x-auto px-5 pb-1">
+            {days.map((day, index) => {
+              const on = currentDayIndex === index;
+              return (
                 <button
                   key={day.id}
                   onClick={() => setCurrentDayIndex(index)}
-                  className={`flex-shrink-0 px-4 py-2 rounded-lg text-sm transition-all ${
-                    currentDayIndex === index
-                      ? 'bg-[#FF8C00] text-white'
-                      : 'bg-gray-100 text-gray-700'
-                  }`}
+                  className={`relative w-[5.5rem] shrink-0 rounded-2xl px-3 py-2.5 text-left transition-all ${on ? 'bg-gray-900 text-white shadow-lg' : 'bg-white text-gray-800 ring-1 ring-orange-100'}`}
                 >
-                  {language === 'fr' ? `Jour ${day.dayNumber}` : `Day ${day.dayNumber}`}
-                  <div className="text-xs opacity-75">{day.date}</div>
+                  <span className={`block text-[10px] font-semibold uppercase tracking-wide ${on ? 'text-[#FFB547]' : 'text-[#E07000]'}`}>Jour {day.dayNumber}</span>
+                  <span className="block text-sm leading-tight">{fmtDay(day.date, 'short')}</span>
+                  <span className={`mt-0.5 block truncate text-[11px] ${on ? 'text-white/75' : 'text-gray-500'}`}>{day.city || '—'}</span>
+                  {day.activities.length > 0 && (
+                    <span className="absolute right-2 top-2 grid size-5 place-items-center rounded-full bg-[#FF8C00] text-[10px] font-semibold text-white">{day.activities.length}</span>
+                  )}
                 </button>
-              ))}
-            </div>
+              );
+            })}
           </div>
 
-          {/* Current Day Planning */}
-          <motion.div
-            key={currentDayIndex}
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            className="space-y-4"
-          >
-            {/* City Selection */}
-            <div className="bg-white rounded-2xl p-5 shadow-md">
-              <label className="block text-sm text-gray-600 mb-2">
-                {language === 'fr' ? 'Ville pour ce jour' : 'City for this day'}
-              </label>
-              <select
-                value={days[currentDayIndex]?.city || ''}
-                onChange={(e) => updateDayCity(currentDayIndex, e.target.value)}
-                className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FF8C00]"
-              >
-                <option value="">{language === 'fr' ? 'Sélectionner une ville' : 'Select a city'}</option>
-                {cities.map(city => (
-                  <option key={city} value={city}>{city}</option>
-                ))}
-              </select>
+          <motion.div key={currentDayIndex} initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }} className="space-y-4 px-5 pt-4">
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#E07000]">Jour {currentDay.dayNumber} sur {days.length}</p>
+              <h2 className="text-2xl capitalize leading-tight tracking-[-0.02em] text-gray-900">{fmtDay(currentDay.date, 'long')}</h2>
             </div>
 
-            {/* Add Activity Buttons */}
-            <div className="bg-white rounded-2xl p-5 shadow-md">
-              <h3 className="text-gray-800 mb-3">{language === 'fr' ? 'Ajouter des activités' : 'Add activities'}</h3>
-              <div className="grid grid-cols-3 gap-2.5">
-                {ACTIVITY_TYPES.map(({ type, label, labelEn, icon: Icon, tone }) => (
-                  <button
-                    key={type}
-                    onClick={() => openPicker(type)}
-                    className={`flex flex-col items-center gap-1.5 rounded-xl p-3 text-center transition-all active:scale-95 ${tone}`}
-                  >
-                    <Icon className="h-6 w-6" />
-                    <span className="text-xs leading-tight">{language === 'fr' ? label : labelEn}</span>
+            {/* Ville du jour */}
+            <section>
+              <h3 className="mb-2 text-sm font-medium text-gray-900">{language === 'fr' ? 'Où êtes-vous ce jour-là ?' : 'Where are you that day?'}</h3>
+              <div className="scrollbar-hide edge-fade -mx-5 flex gap-2.5 overflow-x-auto px-5 pb-1">
+                {CITIES.map(c => {
+                  const on = currentDay.city === c.name;
+                  return (
+                    <button key={c.name} onClick={() => updateDayCity(currentDayIndex, on ? '' : c.name)} className={`relative h-20 w-28 shrink-0 overflow-hidden rounded-2xl text-left transition-all ${on ? 'ring-[3px] ring-[#FF8C00] ring-offset-2 ring-offset-[#FFF6EB]' : ''}`}>
+                      <img src={c.image} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+                      <div className={`absolute inset-0 ${on ? 'bg-[#FF8C00]/45' : 'bg-gradient-to-t from-black/70 to-transparent'}`} />
+                      <span className="absolute inset-x-0 bottom-0 truncate p-2 text-xs font-medium text-white">{c.name}</span>
+                      {on && <span className="absolute right-1.5 top-1.5 grid size-5 place-items-center rounded-full bg-white text-[#FF8C00]"><Check className="h-3.5 w-3.5" /></span>}
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+
+            {/* Ajouter */}
+            <section className="rounded-3xl bg-white p-4 ring-1 ring-orange-100">
+              <h3 className="mb-3 text-sm font-medium text-gray-900">{language === 'fr' ? 'Ajouter au programme' : 'Add to the plan'}</h3>
+              <div className="grid grid-cols-3 gap-2">
+                {ACTIVITY_TYPES.map(({ type, label, labelEn, icon: Icon }) => (
+                  <button key={type} onClick={() => openPicker(type)} className="group flex flex-col items-center gap-1.5 rounded-2xl bg-gray-50 px-2 py-3 text-center transition-all hover:bg-orange-50 active:scale-95">
+                    <span className="grid size-10 place-items-center rounded-full bg-white shadow-sm ring-1 ring-orange-100 transition-colors group-hover:bg-[#FF8C00] group-hover:text-white">
+                      <Icon className="h-5 w-5 text-[#FF8C00] group-hover:text-white" />
+                    </span>
+                    <span className="text-xs leading-tight text-gray-700">{language === 'fr' ? label : labelEn}</span>
                   </button>
                 ))}
               </div>
-            </div>
+            </section>
 
-            {/* Activities List */}
-            {days[currentDayIndex]?.activities.length > 0 && (
-              <div className="bg-white rounded-2xl p-5 shadow-md">
-                <h3 className="text-gray-800 mb-3">{language === 'fr' ? 'Activités du jour' : 'Day activities'}</h3>
-                <div className="space-y-3">
-                  {days[currentDayIndex].activities.map((activity, idx) => (
-                    <motion.div
-                      key={activity.id}
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      className="flex items-center gap-3 p-3 bg-gray-50 rounded-xl"
-                    >
-                      {activity.image && (
-                        <img src={activity.image} alt={activity.name} className="w-16 h-16 rounded-lg object-cover" />
-                      )}
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 mb-1">
-                          <ActivityIcon type={activity.type} />
-                          <h4 className="text-sm text-gray-800">{activity.name}</h4>
-                        </div>
-                        <p className="text-xs text-gray-500">{activity.city} · {activity.description}</p>
-                        <p className="text-sm text-[#FF8C00] mt-1">{activity.price.toLocaleString()} FCFA</p>
-                      </div>
-                      <button
-                        onClick={() => removeActivity(currentDayIndex, activity.id)}
-                        className="p-2 text-red-500 hover:bg-red-50 rounded-lg transition-all"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </motion.div>
-                  ))}
-                </div>
-                <div className="mt-3 pt-3 border-t border-gray-200">
-                  <p className="text-sm text-gray-600">
-                    {language === 'fr' ? 'Total jour' : 'Day total'}: <span className="text-[#FF8C00] font-semibold">{days[currentDayIndex].activities.reduce((sum, a) => sum + a.price, 0).toLocaleString()} FCFA</span>
-                  </p>
-                </div>
+            {/* Programme du jour */}
+            <section>
+              <div className="mb-2 flex items-baseline justify-between">
+                <h3 className="text-sm font-medium text-gray-900">{language === 'fr' ? 'Programme du jour' : 'Day plan'}</h3>
+                {currentDay.activities.length > 0 && (
+                  <span className="text-sm text-gray-500">{currentDay.activities.reduce((sum, a) => sum + a.price, 0).toLocaleString('fr-FR')} FCFA</span>
+                )}
               </div>
-            )}
+              {currentDay.activities.length === 0 ? (
+                <div className="rounded-3xl border-2 border-dashed border-orange-200 px-6 py-8 text-center">
+                  <Sparkles className="mx-auto h-6 w-6 text-[#FF8C00]" />
+                  <p className="mt-2 text-sm text-gray-700">Rien de prévu pour l’instant.</p>
+                  <p className="mt-0.5 text-xs text-gray-500">{currentDay.city ? `Ajoutez une visite, un maquis ou un festival à ${currentDay.city}.` : 'Choisissez une ville, puis ajoutez une visite, un maquis…'}</p>
+                </div>
+              ) : (
+                <ol className="relative space-y-3 pl-6 before:absolute before:bottom-4 before:left-[9px] before:top-4 before:w-0.5 before:rounded-full before:bg-orange-200">
+                  <AnimatePresence initial={false}>
+                    {currentDay.activities.map(activity => (
+                      <motion.li key={activity.id} layout initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, x: -20 }} className="relative">
+                        <span className="absolute -left-6 top-1/2 grid size-5 -translate-y-1/2 place-items-center rounded-full bg-[#FF8C00] ring-4 ring-[#FFF6EB]" />
+                        <div className="flex items-center gap-3 rounded-2xl bg-white p-2 ring-1 ring-orange-100">
+                          {activity.image && <img src={activity.image} alt="" className="h-16 w-16 shrink-0 rounded-xl object-cover" />}
+                          <div className="min-w-0 flex-1">
+                            <p className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wide text-[#E07000]">
+                              <ActivityIcon type={activity.type} className="h-3.5 w-3.5" />
+                              {ACTIVITY_TYPES.find(t => t.type === activity.type)?.label}
+                            </p>
+                            <h4 className="truncate text-sm font-medium text-gray-900">{activity.name}</h4>
+                            <p className="text-xs text-gray-500">{activity.city} · {activity.price ? `${activity.price.toLocaleString('fr-FR')} FCFA` : 'Gratuit'}</p>
+                          </div>
+                          <button onClick={() => removeActivity(currentDayIndex, activity.id)} aria-label={`Retirer ${activity.name}`} className="grid size-9 shrink-0 place-items-center rounded-full text-gray-400 hover:bg-red-50 hover:text-red-600">
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        </div>
+                      </motion.li>
+                    ))}
+                  </AnimatePresence>
+                </ol>
+              )}
+            </section>
           </motion.div>
 
-          {/* Navigation Buttons */}
-          <div className="flex gap-3">
-            {currentDayIndex > 0 && (
-              <button
-                onClick={() => setCurrentDayIndex(currentDayIndex - 1)}
-                className="flex-1 bg-gray-200 text-gray-800 py-3 rounded-xl hover:bg-gray-300 transition-all"
-              >
-                {language === 'fr' ? 'Jour précédent' : 'Previous day'}
-              </button>
-            )}
-            {currentDayIndex < days.length - 1 ? (
-              <button
-                onClick={() => setCurrentDayIndex(currentDayIndex + 1)}
-                className="flex-1 bg-[#FF8C00] text-white py-3 rounded-xl hover:bg-[#FF8C00]/90 transition-all"
-              >
-                {language === 'fr' ? 'Jour suivant' : 'Next day'}
-              </button>
-            ) : (
-              <button
-                onClick={() => setStep('summary')}
-                className="flex-1 bg-[#FF8C00] text-white py-3 rounded-xl hover:bg-[#FF8C00]/90 transition-all"
-              >
-                {language === 'fr' ? 'Voir le récapitulatif' : 'View summary'}
-              </button>
-            )}
-          </div>
+          <BottomBar>
+            <div className="mb-2 flex items-center justify-between px-1 text-xs text-gray-500">
+              <span>{activityCount} activité{activityCount > 1 ? 's' : ''} · {tripCities.length} ville{tripCities.length > 1 ? 's' : ''}</span>
+              <span>Total : <strong className="text-gray-900">{tripTotal.toLocaleString('fr-FR')} FCFA</strong></span>
+            </div>
+            <div className="flex gap-2">
+              {currentDayIndex > 0 && (
+                <button onClick={() => setCurrentDayIndex(currentDayIndex - 1)} aria-label="Jour précédent" className="grid w-14 shrink-0 place-items-center rounded-2xl bg-white text-gray-800 ring-1 ring-gray-200">
+                  <ChevronLeft className="h-5 w-5" />
+                </button>
+              )}
+              {currentDayIndex < days.length - 1 ? (
+                <button onClick={() => setCurrentDayIndex(currentDayIndex + 1)} className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-[#FF8C00] py-3.5 text-white shadow-[0_12px_24px_-12px_rgba(255,140,0,0.9)] active:scale-[0.98]">
+                  Jour {currentDay.dayNumber + 1} <ChevronRight className="h-5 w-5" />
+                </button>
+              ) : (
+                <button onClick={() => setStep('summary')} className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-gray-900 py-3.5 text-white active:scale-[0.98]">
+                  {language === 'fr' ? 'Voir le récapitulatif' : 'View summary'} <ChevronRight className="h-5 w-5" />
+                </button>
+              )}
+            </div>
+          </BottomBar>
         </div>
       )}
 
-      {/* Step 3: Summary */}
+      {/* Étape 3 : récapitulatif */}
       {step === 'summary' && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          className="px-6 py-6 space-y-6"
-        >
-          {/* Itinerary Details */}
-          <div className="bg-white rounded-2xl p-5 shadow-md">
-            <h2 className="text-xl text-gray-800 mb-1">{title}</h2>
-            <p className="text-sm text-gray-500 mb-4">Du {startDate} au {endDate}</p>
-            
-            {days.map((day, idx) => (
-              <div key={day.id} className="mb-4 pb-4 border-b border-gray-200 last:border-0">
-                <h3 className="text-gray-800 mb-2">
-                  {language === 'fr' ? `Jour ${day.dayNumber}` : `Day ${day.dayNumber}`} - {day.date} - {day.city || 'Ville non définie'}
-                </h3>
-                {day.activities.length === 0 ? (
-                  <p className="text-sm text-gray-400">{language === 'fr' ? 'Aucune activité planifiée' : 'No activities planned'}</p>
-                ) : (
-                  <div className="space-y-2">
-                    {day.activities.map(activity => (
-                      <div key={activity.id} className="flex items-center gap-2 text-sm">
-                        <ActivityIcon type={activity.type} />
-                        <span className="flex-1 text-gray-700">{activity.name}</span>
-                        <span className="text-[#FF8C00]">{activity.price.toLocaleString()} FCFA</span>
-                      </div>
-                    ))}
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }} className="space-y-4 px-5 py-5">
+          <section className="relative overflow-hidden rounded-3xl bg-gray-900 p-5 text-white">
+            {(() => { const c = CITIES.find(x => x.name === tripCities[0]); return c ? <img src={c.image} alt="" className="absolute inset-0 h-full w-full object-cover opacity-40" /> : null; })()}
+            <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-black/20" />
+            <div className="relative">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#FFB547]">Votre itinéraire</p>
+              <h2 className="mt-1 text-2xl leading-tight tracking-[-0.02em]">{title}</h2>
+              <p className="mt-1 text-sm text-white/80">Du {fmtDay(startDate)} au {fmtDay(endDate)}</p>
+              <div className="mt-4 grid grid-cols-3 gap-2 text-center">
+                {[{ v: days.length, l: `jour${days.length > 1 ? 's' : ''}` }, { v: tripCities.length, l: `ville${tripCities.length > 1 ? 's' : ''}` }, { v: activityCount, l: `activité${activityCount > 1 ? 's' : ''}` }].map(x => (
+                  <div key={x.l} className="rounded-2xl bg-white/10 py-2.5 backdrop-blur-sm">
+                    <p className="text-xl font-semibold">{x.v}</p>
+                    <p className="text-[11px] text-white/75">{x.l}</p>
                   </div>
-                )}
-              </div>
-            ))}
-
-            <div className="bg-[#FF8C00]/10 rounded-xl p-4 mt-4">
-              <div className="flex items-center justify-between">
-                <span className="text-gray-800">{language === 'fr' ? 'Prix total' : 'Total price'}:</span>
-                <span className="text-2xl text-[#FF8C00] font-bold">{calculateTotalPrice().toLocaleString()} FCFA</span>
+                ))}
               </div>
             </div>
+          </section>
+
+          <section className="rounded-3xl bg-white p-5 ring-1 ring-orange-100">
+            <ol className="space-y-5">
+              {days.map(day => (
+                <li key={day.id}>
+                  <div className="flex items-baseline justify-between gap-3">
+                    <p className="text-sm font-medium text-gray-900">
+                      <span className="text-[#E07000]">J{day.dayNumber}</span> · <span className="capitalize">{fmtDay(day.date)}</span>
+                    </p>
+                    <span className="truncate text-xs text-gray-500">{day.city || 'Ville libre'}</span>
+                  </div>
+                  {day.activities.length === 0 ? (
+                    <p className="mt-1 text-sm text-gray-400">{language === 'fr' ? 'Journée libre' : 'Free day'}</p>
+                  ) : (
+                    <ul className="mt-2 space-y-1.5">
+                      {day.activities.map(activity => (
+                        <li key={activity.id} className="flex items-center gap-2 text-sm">
+                          <ActivityIcon type={activity.type} />
+                          <span className="min-w-0 flex-1 truncate text-gray-700">{activity.name}</span>
+                          <span className="shrink-0 text-gray-500">{activity.price ? `${activity.price.toLocaleString('fr-FR')} F` : 'Gratuit'}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </li>
+              ))}
+            </ol>
+            <div className="mt-5 flex items-center justify-between rounded-2xl bg-orange-50 px-4 py-3.5">
+              <span className="text-sm text-gray-700">{language === 'fr' ? 'Total estimé' : 'Estimated total'}</span>
+              <span className="text-2xl font-semibold tracking-[-0.02em] text-gray-900">{tripTotal.toLocaleString('fr-FR')} <span className="text-sm font-normal text-gray-500">FCFA</span></span>
+            </div>
+          </section>
+
+          <div className="grid grid-cols-2 gap-2">
+            <button onClick={handleSave} className="flex items-center justify-center gap-2 rounded-2xl bg-white py-3.5 text-sm font-medium text-gray-900 ring-1 ring-gray-200 active:scale-[0.98]">
+              <Save className="h-4 w-4 text-[#FF8C00]" /> {language === 'fr' ? 'Enregistrer' : 'Save'}
+            </button>
+            <button onClick={downloadPDF} className="flex items-center justify-center gap-2 rounded-2xl bg-white py-3.5 text-sm font-medium text-gray-900 ring-1 ring-gray-200 active:scale-[0.98]">
+              <Download className="h-4 w-4 text-[#FF8C00]" /> {language === 'fr' ? 'Télécharger' : 'Download'}
+            </button>
           </div>
+          <button onClick={() => setStep('days')} className="w-full py-2 text-sm text-gray-500 underline-offset-4 hover:underline">
+            {language === 'fr' ? 'Modifier le programme' : 'Edit the plan'}
+          </button>
 
-          {/* Action Buttons */}
-          <div className="space-y-3">
+          <BottomBar>
             <button
-              onClick={() => {
-                setShowPaymentModal(true);
-                setPaymentStep('method');
-              }}
-              className="w-full bg-[#FF8C00] text-white py-4 rounded-xl hover:bg-[#FF8C00]/90 transition-all flex items-center justify-center gap-2"
+              onClick={() => { setShowPaymentModal(true); setPaymentStep('method'); }}
+              disabled={tripTotal === 0}
+              className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#FF8C00] py-4 text-white shadow-[0_12px_24px_-12px_rgba(255,140,0,0.9)] active:scale-[0.98] disabled:bg-gray-300 disabled:shadow-none"
             >
-              <DollarSign className="w-5 h-5" />
-              {language === 'fr' ? 'Procéder au paiement' : 'Proceed to payment'}
+              <CreditCard className="h-5 w-5" />
+              {tripTotal === 0 ? 'Rien à payer' : `Payer ${tripTotal.toLocaleString('fr-FR')} FCFA`}
             </button>
-
-            <button
-              onClick={downloadPDF}
-              className="w-full bg-blue-600 text-white py-4 rounded-xl hover:bg-blue-700 transition-all flex items-center justify-center gap-2"
-            >
-              <Download className="w-5 h-5" />
-              {language === 'fr' ? 'Télécharger le récapitulatif (PDF)' : 'Download summary (PDF)'}
-            </button>
-
-            <button
-              onClick={handleSave}
-              className="w-full bg-[#FF8C00] text-white py-4 rounded-xl hover:bg-[#FF8C00]/90 transition-all flex items-center justify-center gap-2"
-            >
-              <Save className="w-5 h-5" />
-              {language === 'fr' ? 'Enregistrer l\'itinéraire' : 'Save itinerary'}
-            </button>
-
-            <button
-              onClick={() => setStep('days')}
-              className="w-full bg-gray-200 text-gray-800 py-4 rounded-xl hover:bg-gray-300 transition-all"
-            >
-              {language === 'fr' ? 'Retour à la planification' : 'Back to planning'}
-            </button>
-          </div>
+          </BottomBar>
         </motion.div>
       )}
 
@@ -809,7 +857,7 @@ Généré le ${new Date().toLocaleDateString('fr-FR')}
                     <CreditCard className="w-6 h-6" />
                   </div>
                   <div className="text-left flex-1">
-                    <div className="font-semibold text-lg">{language === 'fr' ? `Carte ${BRAND_NAME}` : `${BRAND_NAME} card`}</div>
+                    <div className="font-semibold text-lg">Carte Tourisme VISA</div>
                     <div className="text-sm opacity-90">
                       {language === 'fr' ? 'Économisez 30 % avec votre carte virtuelle' : 'Save 30% with your virtual card'}
                     </div>

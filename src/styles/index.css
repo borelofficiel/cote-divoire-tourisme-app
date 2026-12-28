@@ -20,3 +20,62 @@
 
 /* Bandeaux défilants (thématiques, régions) : défilement auto + manuel, piloté en JS (HomeBanners.tsx) */
 .marquee { -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); scroll-behavior: auto; overscroll-behavior-x: contain; }
+
+/* ================= Mode sombre =================
+   Activé par la classe .dark sur <html> (Paramètres > Mode sombre, mémorisé).
+   Les gris sont inversés et chauds ; l'orange de marque reste identique. */
+html.dark {
+  color-scheme: dark;
+  --cdt-page: #16110d;
+  --cdt-surface: #211a15;
+  --cdt-surface-2: #2b231c;
+  --color-gray-50: #1a1511;
+  --color-gray-100: #2a221b;
+  --color-gray-200: #352c24;
+  --color-gray-300: #463b31;
+  --color-gray-400: #8a7d70;
+  --color-gray-500: #a99c8d;
+  --color-gray-600: #c4b8aa;
+  --color-gray-700: #dad0c4;
+  --color-gray-800: #ece5db;
+  --color-gray-900: #f8f3ec;
+  --color-orange-50: #2b1d11;
+  --color-orange-100: #3a2614;
+  --color-orange-200: #573617;
+  --color-orange-300: #7a4a1a;
+  --color-red-50: #2c1715;
+  --color-green-50: #13251b;
+  --color-emerald-50: #10261e;
+  --color-blue-50: #131d2b;
+  --color-yellow-50: #2b2511;
+  --color-amber-50: #2b2111;
+  --color-emerald-700: #6ee7b7;
+  --color-green-700: #86efac;
+  --color-blue-700: #93c5fd;
+  --color-red-700: #fca5a5;
+  --color-red-600: #f87171;
+}
+html.dark body { background: var(--cdt-page); color: var(--color-gray-800); }
+
+/* Surfaces blanches et crème -> surfaces sombres (les blancs translucides des en-têtes orange restent) */
+html.dark .bg-white, html.dark .bg-white\/95, html.dark .bg-white\/90 { background-color: var(--cdt-surface); }
+html.dark .bg-\[\#FFF6EB\], html.dark .bg-\[\#FFF8EF\]\/90 { background-color: var(--cdt-page); }
+html.dark .bg-\[\#FFF6EB\]\/95 { background-color: color-mix(in srgb, var(--cdt-page) 95%, transparent); }
+html.dark .bg-gray-900, html.dark .bg-gray-800 { background-color: #3b2f25; }
+html.dark .via-white { --tw-gradient-via: var(--cdt-surface); }
+html.dark .to-white { --tw-gradient-to: var(--cdt-surface); }
+html.dark .from-white { --tw-gradient-from: var(--cdt-surface); }
+html.dark .border-white:not([class*="bg-"]) { border-color: var(--cdt-surface-2); }
+
+/* Textes orange foncé : plus clairs pour rester lisibles */
+html.dark .text-\[\#C25E00\], html.dark .text-orange-700, html.dark .text-orange-800, html.dark .text-\[\#781810\] { color: #ffb466; }
+html.dark .text-black { color: var(--color-gray-900); }
+
+/* Champs de saisie */
+html.dark input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), html.dark textarea, html.dark select { color: var(--color-gray-800); }
+html.dark input::placeholder, html.dark textarea::placeholder { color: var(--color-gray-400); }
+
+/* Carte : tuiles assombries */
+html.dark .leaflet-tile { filter: brightness(0.75) invert(1) contrast(0.9) hue-rotate(200deg) saturate(0.4) brightness(0.8); }
+html.dark .leaflet-container { background: #1c1f24; }
+html.dark .leaflet-control-zoom a, html.dark .leaflet-control-attribution { background: var(--cdt-surface) !important; color: var(--color-gray-700) !important; }

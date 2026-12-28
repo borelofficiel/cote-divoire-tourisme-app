@@ -27,10 +27,14 @@ const chip = (active: boolean) =>
 function EventCard({ item, index, onOpen }: { item: CatalogItem; index: number; onOpen: () => void }) {
   return (
     <motion.article
+      role="button"
+      tabIndex={0}
+      onClick={onOpen}
+      onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen(); } }}
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: Math.min(index, 6) * 0.05, duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-      className="group overflow-hidden rounded-3xl bg-white shadow-[0_10px_30px_-14px_rgba(120,50,0,0.35)] ring-1 ring-orange-100"
+      className="group cursor-pointer transition-transform duration-300 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF8C00] overflow-hidden rounded-3xl bg-white shadow-[0_10px_30px_-14px_rgba(120,50,0,0.35)] ring-1 ring-orange-100"
     >
       <div className="relative h-48 overflow-hidden">
         <ImageWithFallback
@@ -58,12 +62,11 @@ function EventCard({ item, index, onOpen }: { item: CatalogItem; index: number; 
         <p className="line-clamp-2 text-sm text-gray-600">{item.description}</p>
         <div className="shrink-0 text-right">
           <p className="mb-1 text-sm font-semibold text-gray-900">{formatPrice(item)}</p>
-          <button
-            onClick={onOpen}
+          <span
             className="inline-flex items-center gap-1 rounded-lg bg-[#FF8C00] px-3 py-1.5 text-sm text-white transition-all hover:bg-[#E67E00] active:scale-95"
           >
             {item.price === 0 ? 'Voir' : 'Réserver'} <ArrowUpRight className="h-3.5 w-3.5" />
-          </button>
+          </span>
         </div>
       </div>
     </motion.article>
