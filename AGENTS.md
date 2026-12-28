@@ -1,4 +1,4 @@
-# Côte d’Ivoire tourisme
+# Côte d’Ivoire Tourisme App
 
 React + Vite + Tailwind CSS project running inside Figma Make.
 
